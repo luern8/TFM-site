@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Règlement — The Forgotten Maze</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:         #06080e;
+    --bg2:        #090c15;
+    --surface:    #0d1020;
+    --surface2:   #111428;
+    --border:     #1a1f33;
+    --border2:    #232840;
+    --ember:      #c97c30;
+    --ember2:     #e8a84a;
+    --fog:        #8ca0c8;
+    --fog2:       #b0c4e8;
+    --cold:       #3d6080;
+    --red:        #c84b4b;
+    --green:      #4bc890;
+    --text:       #d8dae8;
+    --text-muted: #9298bc;
+    --text-dim:   #555e82;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* ─── CANVAS ─── */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .ambient {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 85%, rgba(201,124,48,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 85% 15%, rgba(61,96,128,0.07) 0%, transparent 60%);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 68vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 40px 60px;
+    z-index: 1;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(26,31,51,0.2) 80px, rgba(26,31,51,0.2) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(26,31,51,0.12) 80px, rgba(26,31,51,0.12) 81px);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px, 6vw, 76px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--text);
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    display: block;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.48em;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    color: var(--fog);
+    margin-top: 8px;
+  }
+
+  .hero-divider {
+    width: 100px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+    margin: 36px auto;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.65s forwards;
+  }
+
+  .hero-intro {
+    max-width: 580px;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    line-height: 2;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.85s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    opacity: 0;
+    animation: riseIn 0.9s ease 1.1s forwards;
+  }
+
+  .scroll-line {
+    width: 1px; height: 44px;
+    background: linear-gradient(to bottom, var(--ember), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── STICKY NAV ─── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,8,14,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 48px;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav a {
+    flex-shrink: 0;
+    padding: 15px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav a:hover { color: var(--fog); }
+  .nav a.active { color: var(--ember); border-bottom-color: var(--ember); }
+
+  /* ─── WRAPPER ─── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 90px 48px;
+  }
+
+  /* ─── CHAPTER BLOCK ─── */
+  .chapter {
+    margin-bottom: 110px;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .chapter.visible { opacity: 1; transform: translateY(0); }
+
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+
+  .chapter-num {
+    font-family: 'Cinzel', serif;
+    font-size: 64px;
+    font-weight: 400;
+    color: var(--text-dim);
+    line-height: 1;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .chapter-meta { padding-top: 8px; }
+
+  .chapter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 6px;
+  }
+
+  .chapter-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2.5vw, 27px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .chapter-rule {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 44px;
+  }
+
+  /* ─── INTRO TEXT ─── */
+  .chapter-intro {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 2;
+    margin-bottom: 36px;
+    padding-left: 20px;
+    border-left: 2px solid var(--border2);
+  }
+
+  /* ─── RULE CARDS (accordion) ─── */
+  .rules-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .rule {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+
+  .rule:hover { border-color: var(--border2); }
+  .rule.open  { border-color: rgba(201,124,48,0.25); }
+  .rule.danger.open { border-color: rgba(200,75,75,0.25); }
+  .rule.info.open   { border-color: rgba(140,160,200,0.25); }
+
+  .rule-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 26px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .rule-index {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-dim);
+    min-width: 26px;
+    transition: color 0.2s;
+  }
+
+  .rule:hover .rule-index,
+  .rule.open .rule-index { color: var(--ember); }
+  .rule.danger:hover .rule-index,
+  .rule.danger.open .rule-index { color: var(--red); }
+  .rule.info:hover .rule-index,
+  .rule.info.open .rule-index { color: var(--fog); }
+
+  .rule-icon { font-size: 17px; flex-shrink: 0; }
+
+  .rule-name {
+    flex: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .rule-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .badge-danger { background: rgba(200,75,75,0.1);   color: var(--red);   border: 1px solid rgba(200,75,75,0.25); }
+  .badge-warn   { background: rgba(201,124,48,0.1);  color: var(--ember); border: 1px solid rgba(201,124,48,0.25); }
+  .badge-info   { background: rgba(140,160,200,0.08);color: var(--fog);   border: 1px solid rgba(140,160,200,0.2); }
+  .badge-ok     { background: rgba(75,200,144,0.08); color: var(--green); border: 1px solid rgba(75,200,144,0.2); }
+
+  .rule-chevron {
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .rule.open .rule-chevron { transform: rotate(90deg); color: var(--ember); }
+
+  .rule-body {
+    display: none;
+    padding: 0 26px 22px 68px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rule.open .rule-body { display: block; }
+
+  .rule-body p {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.85;
+    margin-top: 14px;
+    margin-bottom: 10px;
+  }
+
+  .rule-body ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .rule-body ul li {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  .rule-body ul li::before {
+    content: '›';
+    position: absolute; left: 0;
+    color: var(--ember);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .rule.danger .rule-body ul li::before { color: var(--red); }
+  .rule.info   .rule-body ul li::before { color: var(--fog); }
+
+ .rule-body .note {
+  margin-top: 16px;
+  padding: 12px 18px;
+  background: rgba(201,124,48,0.08);
+  border-left: 2px solid rgba(201,124,48,0.4);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.rule.danger .rule-body .note {
+  background: rgba(200,75,75,0.08);
+  border-left-color: rgba(200,75,75,0.4);
+}
+
+.rule.info .rule-body .note {
+  background: rgba(140,160,200,0.08);
+  border-left-color: rgba(140,160,200,0.35);
+}
+
+  /* ─── DISCORD GRID ─── */
+  .disc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 14px;
+  }
+
+  .disc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 26px 28px;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .disc-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .disc-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .disc-icon { font-size: 20px; flex-shrink: 0; }
+
+  .disc-title {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    color: var(--text);
+  }
+
+  .disc-card p {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .disc-card ul {
+    list-style: none;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .disc-card ul li {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .disc-card ul li::before {
+    content: '›';
+    position: absolute; left: 0;
+    color: var(--fog);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  /* ─── PULL QUOTE ─── */
+  .pull-quote {
+    position: relative;
+    margin: 48px 0;
+    padding: 28px 36px;
+    border-left: 2px solid var(--ember);
+    background: linear-gradient(135deg, rgba(201,124,48,0.04), transparent 60%);
+  }
+
+  .pull-quote::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    color: var(--ember);
+    opacity: 0.15;
+    line-height: 1;
+  }
+
+  .pull-quote p {
+    font-style: italic;
+    font-size: 17px;
+    color: var(--fog2);
+    font-weight: 300;
+    line-height: 1.75;
+  }
+
+  /* ─── SANCTIONS TABLE ─── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 14px 22px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+
+  /* ─── SEP ─── */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 70px 0;
+  }
+
+  .sep-line { flex: 1; height: 1px; background: var(--border); }
+  .sep-glyph { font-family: 'Cinzel', serif; font-size: 16px; color: var(--text-dim); }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 52px 48px;
+    text-align: center;
+  }
+
+  .footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    line-height: 2.2;
+  }
+
+  .footer strong { color: var(--ember); font-weight: 400; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ember); }
+
+  /* ─── MODE LECTURE FACILE (TOGGLE) ─── */
+  .dys-toggle {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 300;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--ember);
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    transition: border-color 0.25s, transform 0.2s, background 0.25s;
+  }
+
+  .dys-toggle:hover { border-color: var(--ember); transform: translateY(-2px); }
+  .dys-toggle.active { background: var(--ember); color: var(--bg); border-color: var(--ember); }
+
+  .dys-toggle-label {
+    position: fixed;
+    bottom: 86px;
+    right: 24px;
+    z-index: 300;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: rgba(6,8,14,0.9);
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .dys-toggle:hover + .dys-toggle-label { opacity: 1; }
+
+  /* Mode lecture facile : police plus simple, plus grande, plus espacée */
+  body.dyslexic-mode {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    font-size: 19px !important;
+    line-height: 2 !important;
+    letter-spacing: 0.02em !important;
+    word-spacing: 0.08em !important;
+  }
+
+  body.dyslexic-mode * {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.9 !important;
+  }
+
+  body.dyslexic-mode .hero-title,
+  body.dyslexic-mode .chapter-title,
+  body.dyslexic-mode .chapter-num,
+  body.dyslexic-mode .disc-title,
+  body.dyslexic-mode .rule-name {
+    font-family: Verdana, Arial, sans-serif !important;
+    letter-spacing: 0.01em !important;
+    font-weight: 700 !important;
+  }
+
+  body.dyslexic-mode .chapter-intro,
+  body.dyslexic-mode .rule-body p,
+  body.dyslexic-mode .rule-body ul li,
+  body.dyslexic-mode .disc-card p,
+  body.dyslexic-mode .disc-card ul li,
+  body.dyslexic-mode .pull-quote p,
+  body.dyslexic-mode .hero-intro {
+    font-style: normal !important;
+    font-size: 1.08em !important;
+  }
+
+  body.dyslexic-mode .hero-eyebrow,
+  body.dyslexic-mode .chapter-label,
+  body.dyslexic-mode .rule-badge,
+  body.dyslexic-mode .footer p,
+  body.dyslexic-mode .nav a {
+    font-family: Verdana, Arial, sans-serif !important;
+  }
+
+  @media (max-width: 600px) {
+    .wrapper { padding: 60px 22px; }
+    .nav { padding: 0 16px; }
+    .chapter-num { font-size: 42px; }
+    .disc-grid { grid-template-columns: 1fr; }
+    .rule-body { padding-left: 26px; }
+    .hero { padding: 70px 24px 50px; }
+    .dys-toggle { bottom: 18px; right: 18px; width: 46px; height: 46px; font-size: 15px; }
+    .dys-toggle-label { bottom: 70px; right: 18px; }
+  }
+  /* ─── SOMMAIRE LATÉRAL ─── */
+  .chapter, .rule { scroll-margin-top: 76px; }
+
+  .toc-btn {
+    position: fixed;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    z-index: 250;
+    width: 24px; height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.25s, width 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .toc-btn:hover, .toc-btn:focus-visible {
+    opacity: 1; width: 32px; color: var(--ember); border-color: var(--ember);
+    outline: none;
+  }
+  body.toc-open .toc-btn { opacity: 0; pointer-events: none; }
+
+  .toc-overlay {
+    position: fixed; inset: 0;
+    z-index: 350;
+    background: rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  body.toc-open .toc-overlay { opacity: 1; pointer-events: auto; }
+
+  .toc-panel {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    z-index: 400;
+    width: min(330px, 86vw);
+    background: rgba(9,12,21,0.97);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid var(--border2);
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(.22,.8,.3,1);
+    overflow-y: auto;
+    padding: 24px 0 40px;
+  }
+  body.toc-open .toc-panel { transform: translateX(0); }
+
+  .toc-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .toc-head span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ember);
+  }
+  .toc-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-dim); font-size: 18px; line-height: 1; padding: 4px 6px;
+    transition: color 0.2s;
+  }
+  .toc-close:hover { color: var(--ember); }
+
+  .toc-list { list-style: none; }
+
+  .toc-chap-row { display: flex; align-items: center; }
+
+  .toc-chap-link {
+    flex: 1;
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 11px 6px 11px 22px;
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-size: 14px; letter-spacing: 0.05em;
+    color: var(--text);
+    border-left: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .toc-chap-link .toc-num { color: var(--text-dim); min-width: 24px; font-size: 13px; }
+  .toc-chap-link:hover { color: var(--ember2); background: rgba(201,124,48,0.04); }
+  .toc-chap.current > .toc-chap-row .toc-chap-link {
+    color: var(--ember); border-left-color: var(--ember);
+  }
+  .toc-chap.current > .toc-chap-row .toc-num { color: var(--ember); }
+
+  .toc-expand {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-dim); font-size: 12px;
+    padding: 10px 18px;
+    transition: transform 0.25s, color 0.2s;
+  }
+  .toc-expand:hover { color: var(--ember); }
+  .toc-chap.expanded > .toc-chap-row .toc-expand { transform: rotate(90deg); color: var(--ember); }
+
+  .toc-sub { list-style: none; display: none; padding-bottom: 8px; }
+  .toc-chap.expanded > .toc-sub { display: block; }
+
+  .toc-sub a {
+    display: flex; gap: 10px;
+    padding: 6px 22px 6px 58px;
+    text-decoration: none;
+    font-size: 15px; line-height: 1.5;
+    color: var(--text-muted);
+    transition: color 0.2s, background 0.2s;
+  }
+  .toc-sub a .toc-sub-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-dim); padding-top: 3px; min-width: 20px;
+  }
+  .toc-sub a:hover { color: var(--fog2); background: rgba(140,160,200,0.05); }
+
+  body.dyslexic-mode .toc-chap-link,
+  body.dyslexic-mode .toc-sub a { font-family: Verdana, Arial, sans-serif !important; }
+
+  @media (max-width: 600px) {
+    .toc-btn { width: 20px; height: 54px; }
+  }
+
+  /* ─── BADGE NEW ─── */
+  .new-badge {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.15em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--ember);
+    color: var(--bg);
+    box-shadow: 0 0 0 rgba(201,124,48,0.5);
+    animation: newPulse 2.6s ease-in-out infinite;
+  }
+  .new-badge.mini { font-size: 9px; padding: 2px 6px; margin-left: 8px; align-self: center; }
+  @keyframes newPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,124,48,0.45); }
+    50%      { box-shadow: 0 0 10px 2px rgba(201,124,48,0.25); }
+  }
+  body.dyslexic-mode .new-badge { font-family: Verdana, Arial, sans-serif !important; }
+</style>
+<link rel="stylesheet" href="assets/menu.css">
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="ambient"></div>
+
+<button class="dys-toggle" id="dysToggle" onclick="toggleDyslexicMode()" aria-label="Activer le mode lecture facile" title="Mode lecture facile">Aa</button>
+<div class="dys-toggle-label">Lecture facile</div>
+<button class="toc-btn" id="tocBtn" aria-label="Ouvrir le sommaire" title="Sommaire">▶</button>
+<div class="toc-overlay" id="tocOverlay"></div>
+<aside class="toc-panel" id="tocPanel" aria-label="Sommaire">
+  <div class="toc-head">
+    <span>Sommaire</span>
+    <button class="toc-close" id="tocClose" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <ul class="toc-list" id="tocList"></ul>
+</aside>
+
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-eyebrow">Protocole Officiel — The Forgotten Maze</div>
+  <h1 class="hero-title">
+    Règlement
+    <em>Applicable à tous — Sans exception</em>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-intro">
+    En rejoignant le serveur, vous acceptez l'intégralité de ce règlement. Il est susceptible d'être modifié à tout moment — toute mise à jour fera l'objet d'une annonce officielle.
+  </p>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    DESCENDRE
+  </div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" id="main-nav">
+  <a href="#discord" class="active">Discord</a>
+  <a href="#rp">Roleplay</a>
+  <a href="#contenu">Contenu RP</a>
+  <a href="#creators">Créateurs</a>
+</nav>
+
+<!-- ─── CONTENT ─── -->
+<div class="wrapper">
+
+  <!-- ══════════════════ DISCORD ══ -->
+  <div class="chapter" id="discord">
+    <div class="chapter-header">
+      <div class="chapter-num">I</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Première section</div>
+        <div class="chapter-title">Règlement du Serveur Discord</div>
+      </div>
+    </div>
+  
+<div class="rules-list">
+
+  <div class="rule info" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">01</span>
+      <span class="rule-icon">⚖️</span>
+      <span class="rule-name">Juridiction & Conformité</span>
+      <span class="rule-badge badge-info">Obligatoire</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Le serveur est soumis aux lois françaises et européennes applicables, ainsi qu'aux Conditions d'utilisation et aux Directives communautaires de Discord.</p>
+      <p>Tout manquement peut entraîner une sanction adaptée à la gravité de la situation.</p>
+    </div>
+  </div>
+
+  <div class="rule info" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">02</span>
+      <span class="rule-icon">🇫🇷</span>
+      <span class="rule-name">Langue officielle</span>
+      <span class="rule-badge badge-info">Communication</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Le français est obligatoire dans les salons textuels, vocaux et lors des échanges avec la modération.</p>
+      <p>L'utilisation occasionnelle d'autres langues est tolérée tant qu'elle ne perturbe pas les échanges ou la compréhension des autres membres.</p>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">03</span>
+      <span class="rule-icon">🤝</span>
+      <span class="rule-name">Comportement & Respect</span>
+      <span class="rule-badge badge-danger">Interdictions</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Sont strictement interdits :</p>
+      <ul>
+        <li>Les insultes, provocations et moqueries visant à rabaisser ou blesser un membre.</li>
+        <li>Le harcèlement sous toute forme.</li>
+        <li>Les propos discriminatoires ou haineux.</li>
+        <li>La diffusion de contenus choquants ou illégaux.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">04</span>
+      <span class="rule-icon">🔒</span>
+      <span class="rule-name">Vie privée</span>
+      <span class="rule-badge badge-danger">Confidentialité</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Il est interdit de partager publiquement des informations personnelles concernant un membre sans son consentement. Cela inclut notamment :</p>
+      <ul>
+        <li>Le nom, le prénom ou l'adresse personnelle.</li>
+        <li>Le numéro de téléphone.</li>
+        <li>Les comptes personnels externes.</li>
+        <li>Toute autre information privée concernant un membre.</li>
+      </ul>
+      <div class="note">Respectez la vie privée de chacun, même si une information vous a été communiquée en privé.</div>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">05</span>
+      <span class="rule-icon">🚫</span>
+      <span class="rule-name">Publicité</span>
+      <span class="rule-badge badge-danger">Interdite</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Toute publicité non autorisée est interdite, notamment :</p>
+      <ul>
+        <li>La promotion d'autres serveurs Discord.</li>
+        <li>La publicité pour des réseaux sociaux ou des comptes personnels.</li>
+        <li>La promotion de projets personnels ou de services externes.</li>
+        <li>L'envoi de liens promotionnels non sollicités, notamment en message privé.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">06</span>
+      <span class="rule-icon">👤</span>
+      <span class="rule-name">Comptes multiples</span>
+      <span class="rule-badge badge-danger">Autorisation requise</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Les comptes secondaires sont interdits sans autorisation préalable du staff.</p>
+      <ul>
+        <li>Tout compte secondaire doit être déclaré et autorisé avant son utilisation.</li>
+        <li>Un compte suspect peut faire l'objet de vérifications par la modération.</li>
+        <li>Des sanctions peuvent s'appliquer à l'ensemble des comptes concernés en cas d'infraction.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule info" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">07</span>
+      <span class="rule-icon">🎫</span>
+      <span class="rule-name">Signalements & contestations</span>
+      <span class="rule-badge badge-info">Procédure</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>En cas de problème, évitez de régler la situation publiquement. Ouvrez un ticket dans la section dédiée et sélectionnez le service concerné.</p>
+      <p>Transmettez les informations utiles et, si nécessaire, des captures d'écran permettant de comprendre la situation.</p>
+      <p>Pour contester une sanction ou une décision du staff, la démarche est la même : ouvrez un ticket, exposez calmement les faits et joignez vos éléments (captures, vidéos, contexte).</p>
+      <div class="note">Le staff traitera votre demande dans les meilleurs délais. Évitez d'exposer publiquement les personnes concernées. Ne contactez pas les membres du staff en message privé pour un signalement, une plainte ou une contestation : le ticket est la seule voie prévue.</div>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">08</span>
+      <span class="rule-icon">🔨</span>
+      <span class="rule-name">Sanctions</span>
+      <span class="rule-badge badge-danger">Application</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Selon la gravité du manquement, sa répétition et le contexte, les sanctions peuvent comprendre :</p>
+      <ul>
+        <li>Un avertissement.</li>
+        <li>Une restriction temporaire de certaines fonctionnalités.</li>
+        <li>Un bannissement temporaire ou définitif.</li>
+      </ul>
+      <p>Le staff adapte la sanction à la situation rencontrée.</p>
+    </div>
+  </div>
+
+  
+<div class="rule info" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">09</span>
+    <span class="rule-icon">🛡️</span>
+    <span class="rule-name">Autorité du Staff</span>
+    <span class="rule-badge badge-info">Information</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Les membres du staff s'investissent bénévolement dans le fonctionnement et l'amélioration du serveur. À ce titre, chaque membre de l'équipe mérite le respect des joueurs. Les critiques personnelles, le dénigrement et les reproches irrespectueux à leur encontre ne sont pas tolérés. Nous remercions chaque membre du staff pour le temps et l'énergie qu'il consacre à la communauté.</p>
+
+    <p>Les décisions et interventions du staff doivent également être respectées. Un membre de l'équipe peut être amené à intervenir sur un sujet qui ne relève pas directement de son rôle affiché, sans pour autant dépasser ses fonctions. Les responsabilités peuvent être partagées ou déléguées en interne, et les joueurs n'ont pas nécessairement connaissance de l'ensemble de cette organisation.</p>
+
+    <p>Par conséquent, contester l'intervention d'un membre du staff au seul motif que son rôle affiché ne correspond pas au sujet abordé n'est pas acceptable. Par exemple, un modérateur qui intervient sur une question d'équilibrage est légitime à le faire si cette responsabilité lui a été confiée.</p>
+
+    <p>Cela ne signifie pas qu'une décision ne peut jamais être remise en question. Toute demande d'explication ou contestation doit toutefois être formulée de manière respectueuse et adressée au staff par ticket, plutôt que de donner lieu à des disputes publiques ou à des attaques personnelles.</p>
+
+    <p>Les messages privés adressés aux membres du staff sont à éviter au maximum, et tout particulièrement pour se plaindre d'une décision, d'une sanction ou d'un membre de l'équipe. Si vous avez un reproche ou une réclamation, créez un ticket : votre demande sera tracée, examinée par l'équipe et traitée de façon équitable.</p>
+  </div>
+</div>
+
+
+  <div class="rule info" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">10</span>
+      <span class="rule-icon">🏷️</span>
+      <span class="rule-name">Identification RP & pseudo</span>
+      <span class="rule-badge badge-info">Obligatoire</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Le prénom du personnage RP joué par chaque membre doit obligatoirement apparaître dans son pseudo sur le serveur Discord.</p>
+      <ul>
+        <li>Le prénom du personnage doit être clairement identifiable dans le pseudo utilisé sur le serveur.</li>
+        <li>Cette obligation concerne uniquement le pseudo sur ce serveur Discord, et non le nom d'utilisateur global du compte.</li>
+        <li>Le pseudo doit être mis à jour en cas de changement de personnage RP.</li>
+        <li>Le nom et le prénom du personnage, comme le pseudo affiché, ne doivent pas être offensants, discriminatoires ou provocateurs.</li>
+        <li>Il est interdit d'utiliser le nom d'une personnalité réelle, d'une célébrité ou d'un personnage de fiction connu.</li>
+        <li>La photo de profil affichée sur le serveur ne doit pas être choquante, sexuelle, haineuse ou illégale.</li>
+      </ul>
+      <div class="note">Cette règle facilite l'identification des personnages par le staff et les autres joueurs lors des échanges liés au RP. Le staff peut demander la modification d'un pseudo, d'un nom RP ou d'une photo de profil inapproprié ; un refus ou un contournement peut entraîner une sanction.</div>
+    </div>
+  </div>
+
+  <div class="rule danger" onclick="toggleRule(this)">
+    <div class="rule-head">
+      <span class="rule-index">11</span>
+      <span class="rule-icon">🚨</span>
+      <span class="rule-name">Spam, liens malveillants & arnaques</span>
+      <span class="rule-badge badge-danger">Interdit</span>
+      <span class="rule-chevron">▶</span>
+    </div>
+    <div class="rule-body">
+      <p>Les comportements suivants sont interdits sur le serveur, dans les salons comme en message privé :</p>
+      <ul>
+        <li>Le spam et le flood : messages répétés, majuscules ou emojis en excès.</li>
+        <li>Les mentions abusives (@everyone, @here, rôles ou membres du staff) sans raison valable.</li>
+        <li>Les liens et fichiers malveillants : phishing, faux liens de connexion ou de cadeaux, exécutables, scripts ou liens destinés à récupérer des informations.</li>
+        <li>Les arnaques et tentatives de vol de compte : faux concours, faux cadeaux, demandes d'identifiants ou de codes de vérification.</li>
+      </ul>
+      <div class="note">Si vous recevez un message, un lien ou un fichier suspect, ne cliquez pas et signalez-le immédiatement via un ticket. Un compte compromis qui diffuse de tels contenus pourra être temporairement restreint le temps d'être sécurisé.</div>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ RP ══ -->
+  <div class="chapter" id="rp">
+    <div class="chapter-header">
+      <div class="chapter-num">II</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Deuxième section</div>
+        <div class="chapter-title">Règles Globales du Roleplay</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Ces règles s'appliquent en permanence, en jeu comme lors des interactions RP liées au serveur. Tout joueur est considéré en RP par défaut, sauf indication contraire explicite.</p>
+
+    <div class="pull-quote">
+  <p>Certains termes RP sont utilisés fréquemment. Ils désignent des comportements précis et sont interprétés par le staff en fonction du contexte et de la cohérence globale de la scène.</p>
+</div>
+
+    <div class="rules-list">
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">01</span>
+          <span class="rule-icon">🎭</span>
+          <span class="rule-name">Fair-play et Immersion</span>
+          <span class="rule-badge badge-warn">Fondamental</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le roleplay repose sur le respect de l'univers et des autres joueurs. Sont interdits :</p>
+          <ul>
+            <li>Toute action irréaliste ou incohérente avec le contexte RP</li>
+            <li>Les comportements nuisant volontairement à l'immersion</li>
+            <li>Le jeu abusif visant à exploiter des mécaniques plutôt que le RP</li>
+          </ul>
+          <div class="note">Le RP doit toujours primer sur l'optimisation du gameplay.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">02</span>
+          <span class="rule-icon">🐇</span>
+          <span class="rule-name">Bunny Hopping</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le bunny hop — sauts répétés et continus pour se déplacer plus vite ou éviter les interactions — est strictement interdit en situation RP. Notamment lors d'une poursuite, d'un combat ou d'une interaction avec un autre joueur.</p>
+          <div class="note">Les déplacements doivent rester cohérents et crédibles.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">03</span>
+          <span class="rule-icon">💪</span>
+          <span class="rule-name">Powergaming</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le powergaming est interdit. Chaque joueur doit pouvoir réagir de manière logique à toute situation RP. Cela inclut :</p>
+          <ul>
+            <li>Forcer une action RP sans laisser de possibilité de réaction à l'autre joueur</li>
+            <li>Réaliser des actions physiquement impossibles ou excessives</li>
+            <li>Enchaîner des actions irréalistes sans laisser place à l'interaction</li>
+          </ul>
+          <p><strong>Exemples :</strong></p>
+<ul>
+  <li>Décrire une action comme déjà réussie sans laisser l'autre joueur répondre (ex. : "je t'assomme instantanément")</li>
+  <li>Effectuer plusieurs actions complexes en une seule fois sans laisser de délai d'interaction ou sans faire de /roll</li>
+</ul>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">04</span>
+          <span class="rule-icon">🧠</span>
+          <span class="rule-name">Metagaming</span>
+          <span class="rule-badge badge-danger">Strictement Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le metagaming est strictement interdit. Seules les informations acquises en RP peuvent être utilisées en jeu. Il est interdit d'utiliser :</p>
+          <ul>
+            <li>Des informations obtenues hors RP (Discord, chat HRP, stream…)</li>
+            <li>Des connaissances techniques ou OOC pour influencer une situation RP</li>
+          </ul>
+          <p><strong>Exemples :</strong></p>
+<ul>
+  <li>Reconnaître un joueur uniquement grâce à sa voix Discord ou son pseudo hors RP</li>
+  <li>Utiliser des informations vues sur un stream ou entendues hors jeu pour agir en RP</li>
+  <li>Retrouver quelqu'un en jeu sans justification RP après avoir obtenu sa position en HRP</li>
+</ul>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">05</span>
+          <span class="rule-icon">😨</span>
+          <span class="rule-name">Fear RP</span>
+          <span class="rule-badge badge-warn">Obligatoire</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le Fear RP doit être respecté. Ignorer une menace sérieuse sans raison RP valable est interdit. Votre personnage doit :</p>
+          <ul>
+            <li>Craindre les situations dangereuses</li>
+            <li>Réagir de manière réaliste face à une menace crédible</li>
+            <li>Éviter les comportements suicidaires ou absurdes</li>
+          </ul>
+          <p><strong>Exemples :</strong></p>
+<ul>
+  <li>Montrer de la peur, hésitation ou prudence face à une situation inconnue ou hostile</li>
+</ul>
+
+<div class="note">
+Ignorer une menace crédible (monstres du labyrinthe, groupe armé, situation de danger immédiat) constitue une violation du Fear RP.
+</div>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">06</span>
+          <span class="rule-icon">🩸</span>
+          <span class="rule-name">No Pain RP</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le No Pain RP est interdit. Une blessure grave ne disparaît pas instantanément. Votre personnage doit :</p>
+          <ul>
+            <li>Ressentir la douleur</li>
+            <li>Subir les conséquences de ses blessures</li>
+            <li>Adapter son comportement après un combat ou un accident</li>
+          </ul>
+          <p><strong>Exemples :</strong></p>
+<ul>
+  <li>Continuer à courir normalement après avoir subi une blessure grave</li>
+  <li>Ignorer totalement un coup reçu</li>
+</ul>
+
+<div class="note">
+Une blessure doit toujours avoir un impact visible sur votre comportement, vos capacités ou vos décisions RP. Des moyens sont de toute façon mis en jeu pour empêcher ce type de comportement.
+</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">07</span>
+          <span class="rule-icon">💀</span>
+          <span class="rule-name">Freekill</span>
+          <span class="rule-badge badge-danger">Grave</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le freekill est strictement interdit. Tuer ou attaquer un joueur sans contexte RP, sans justification ou sans interaction préalable entraîne des sanctions lourdes.</p>
+          <div class="note">Toute attaque doit s'inscrire dans une dynamique RP cohérente et construite.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">08</span>
+          <span class="rule-icon">⚔️</span>
+          <span class="rule-name">Revenge Kill (RK)</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le Revenge Kill est interdit. La mort a un impact RP réel. Après avoir été tué :</p>
+          <ul>
+            <li>Vous ne pouvez pas revenir vous venger</li>
+            <li>Vous devez oublier les événements ayant mené à votre mort</li>
+            <li>Votre personnage ne peut pas rechercher activement son agresseur</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">09</span>
+          <span class="rule-icon">🔌</span>
+          <span class="rule-name">Combat Logging</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le combat logging est interdit. Il est interdit de :</p>
+          <ul>
+            <li>Se déconnecter en situation RP active</li>
+            <li>Quitter le serveur pour éviter une interaction, une arrestation ou une mort</li>
+          </ul>
+          <div class="note">En cas de problème technique réel, un ticket doit être ouvert.</div>
+        </div>
+      </div>
+
+      <div class="rule info" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">10</span>
+          <span class="rule-icon">💤</span>
+          <span class="rule-name">AFK en RP</span>
+          <span class="rule-badge badge-info">Encadré</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Être AFK en situation RP est interdit sauf circonstances exceptionnelles. Si vous devez vous absenter :</p>
+          <ul>
+            <li>Retirez-vous dans un lieu sécurisé avant de vous éloigner</li>
+            <li>Évitez toute interaction RP active pendant votre absence</li>
+            <li>Prévenez dans le chat HRP (ex. "AFK 5 min")</li>
+          </ul>
+          <div class="note">Le staff comprend que les joueurs ont une vie en dehors du serveur. L'AFK doit rester temporaire et justifié.</div>
+        </div>
+      </div>
+
+      <div class="rule info" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">11</span>
+          <span class="rule-icon">💬</span>
+          <span class="rule-name">Chat HRP</span>
+          <span class="rule-badge badge-info">À Limiter</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Le chat HRP doit rester rare, court et justifié. Il ne doit jamais être utilisé pour :</p>
+          <ul>
+            <li>Influencer une scène RP</li>
+            <li>Donner des informations RP</li>
+            <li>Contourner une situation</li>
+          </ul>
+          <div class="note">L'abus de HRP nuit gravement à l'immersion.</div>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">12</span>
+          <span class="rule-icon">❤️</span>
+          <span class="rule-name">Value of Life</span>
+          <span class="rule-badge badge-warn">Obligatoire</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>La valeur de la vie doit être respectée. Votre personnage tient à sa vie :</p>
+          <ul>
+            <li>Il ne cherche pas volontairement la mort</li>
+            <li>Il évite les risques inutiles</li>
+            <li>Il agit de manière cohérente avec sa survie</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">13</span>
+          <span class="rule-icon">⚙️</span>
+          <span class="rule-name">Abus de Mécaniques</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>L'abus de mécaniques de jeu à des fins RP est interdit. Cela inclut :</p>
+          <ul>
+            <li>Le spam d'actions</li>
+            <li>L'exploitation de bugs, ou leur partage à d'autres joueurs sans passer par le staff</li>
+            <li>L'utilisation détournée de systèmes pour obtenir un avantage RP</li>
+          </ul>
+          <p>Si vous découvrez un bug, ne l'exploitez pas : signalez-le au staff par ticket en indiquant ce qui s'est passé, comment le reproduire et, si possible, une capture ou une vidéo.</p>
+          <div class="note">Le RP passe avant la mécanique. Signaler un bug de bonne foi est toujours bienvenu ; l'exploiter volontairement ou le dissimuler sera sanctionné.</div>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">14</span>
+    <span class="rule-icon">⛓️</span>
+    <span class="rule-name">Encadrement des Scènes RP</span>
+    <span class="rule-badge badge-warn">Important</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Certaines scènes RP nécessitent un encadrement pour garantir une expérience équilibrée :</p>
+    <ul>
+      <li>Les scènes longues (interrogatoires, prises d'otage…) doivent rester raisonnables</li>
+      <li>Chaque joueur doit conserver une possibilité d'interaction</li>
+      <li>Il est interdit de bloquer totalement un joueur sans issue RP</li>
+    </ul>
+    <div class="note">En cas de doute, contactez le staff avant ou pendant la scène.</div>
+  </div>
+</div>
+
+<div class="rule info" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">15</span>
+    <span class="rule-icon">⚖️</span>
+    <span class="rule-name">Gestion des Conflits</span>
+    <span class="rule-badge badge-info">Encadré</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Les conflits doivent être gérés de manière encadrée :</p>
+    <ul>
+      <li>Il est interdit de régler un conflit RP en HRP publiquement</li>
+      <li>Une scène RP doit être terminée avant toute contestation</li>
+      <li>En cas de désaccord, ouvrez un ticket ou faites un /helpstaff et laissez le staff intervenir</li>
+    </ul>
+    <div class="note">Le non-respect de ces règles peut aggraver une sanction initiale.</div>
+  </div>
+</div>
+
+<div class="rule" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">16</span>
+    <span class="rule-icon">🎭</span>
+    <span class="rule-name">Cohérence du Personnage</span>
+    <span class="rule-badge badge-warn">Obligatoire</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Votre personnage doit conserver une cohérence globale :</p>
+    <ul>
+      <li>Son comportement doit correspondre à son histoire et à sa personnalité</li>
+      <li>Les changements majeurs doivent être progressifs et justifiés en RP</li>
+      <li>Il est interdit d'adapter son personnage uniquement pour obtenir un avantage</li>
+    </ul>
+    <div class="note"> Nous comprenons que votre RP puisse vous donner envie de faire évoluer votre personnage au-delà de son histoire initiale. C'est tout à fait possible, et même encouragé, tant que cette évolution se fait de manière progressive, cohérente et intégrée au rôleplay. </div>
+  </div>
+</div>
+
+<div class="rule info" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">17</span>
+    <span class="rule-icon">🤝</span>
+    <span class="rule-name">Interactions RP & Respect des Limites</span>
+    <span class="rule-badge badge-info">Fondamental</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>
+      Le roleplay repose sur les interactions entre les personnages, qu'elles soient amicales, conflictuelles ou provocatrices. Les plaisanteries, les taquineries et les rivalités sont autorisées tant qu'elles restent appréciées par les participants et ne deviennent pas une source de harcèlement.
+    </p>
+
+    <p><strong>Chaque joueur doit respecter les limites des autres :</strong></p>
+    <ul>
+      <li>Une plaisanterie peut être drôle au début, mais si un joueur exprime son agacement, demande d'arrêter ou ne souhaite plus participer, il faut respecter sa demande et passer à autre chose.</li>
+      <li>Il est interdit de s'acharner sur un même joueur en multipliant les provocations, les moqueries ou les interactions non désirées.</li>
+      <li>Une rivalité entre personnages ne justifie pas de poursuivre un joueur de manière répétée dans le seul but de l'agacer, de l'humilier ou de l'empêcher de profiter du serveur.</li>
+      <li>Les interactions doivent laisser à chacun la possibilité de participer au RP sans subir constamment les actions d'un autre joueur.</li>
+      <li>Le fait de prétendre que « c'est juste une blague » ne justifie pas de continuer lorsque l'autre joueur a clairement exprimé son malaise.</li>
+    </ul>
+
+    <p><strong>Exemples :</strong></p>
+    <ul>
+      <li>Taquiner un personnage à propos d'un événement RP peut être acceptable si cela reste bon enfant et que les participants apprécient l'interaction.</li>
+      <li>Continuer à provoquer le même joueur après plusieurs demandes d'arrêt, le suivre pour recommencer ou mobiliser d'autres joueurs contre lui peut être considéré comme du harcèlement.</li>
+      <li>Une dispute ou une rivalité RP ponctuelle est autorisée, à condition qu'elle reste dans le cadre du jeu et ne serve pas de prétexte à un acharnement.</li>
+    </ul>
+
+    <div class="note">
+      Le plaisir d'un joueur ne doit pas se faire au détriment de celui des autres. Une blague n'a pas besoin de durer éternellement pour être réussie : lorsque les autres n'en rient plus, il est temps de passer à autre chose.
+    </div>
+
+    <p>
+      En cas de comportement répété ou de situation problématique, le staff pourra intervenir, demander l'arrêt des interactions concernées et appliquer une sanction si nécessaire.
+    </p>
+  </div>
+</div>
+
+<div class="rule" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">18</span>
+    <span class="rule-icon">🗝️</span>
+    <span class="rule-name">Vol & Pillage entre joueurs</span>
+    <span class="rule-badge badge-warn">Encadré</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Le vol et le pillage font partie du jeu, à condition de rester du roleplay et non un simple moyen de nuire à un autre joueur. Sont interdits :</p>
+    <ul>
+      <li>Voler ou fouiller un joueur sans scène RP, sans interaction préalable ou sans lui laisser la possibilité de réagir.</li>
+      <li>Dépouiller entièrement un joueur au point de l'empêcher de poursuivre son RP.</li>
+      <li>Pénétrer dans sa maison ou autre afin de fouiller ses coffres</li>
+      <li>Cibler le même joueur de façon répétée dans le seul but de l'agacer (voir « Interactions RP & Respect des Limites »).</li>
+      <li>Échanger ou restituer des objets volés en dehors du RP.</li>
+    </ul>
+
+    <p><strong>Exemples :</strong></p>
+    <ul>
+      <li>Acceptable : menacer un personnage, lui demander de remettre certains objets et lui laisser le temps de réagir ou de négocier.</li>
+      <li>Interdit : vider les ressources d'un joueur, sans scène, ni ticket, ni possibilité de réponse.</li>
+    </ul>
+
+    <div class="note">Pour voler un joueur, en vidant ses coffres par exemple, il est préférable d'au minimum faire un ticket.</div>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ CONTENU RP ══ -->
+  <div class="chapter" id="contenu">
+    <div class="chapter-header">
+      <div class="chapter-num">III</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Troisième section</div>
+        <div class="chapter-title">Règles sur le Contenu RP</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Ces règles définissent ce qui est autorisé ou interdit dans le RP pour préserver l'immersion, la cohérence et le confort des joueurs.</p>
+
+    <div class="rules-list">
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">01</span>
+          <span class="rule-icon">🔪</span>
+          <span class="rule-name">Contenu violent ou gore</span>
+          <span class="rule-badge badge-danger">Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Les scènes extrêmement sanglantes, tortures graphiques ou mutilations sont interdites.</p>
+          <div class="note">La violence doit rester cohérente et compréhensible, jamais excessive au point de choquer ou traumatiser les joueurs.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">02</span>
+          <span class="rule-icon">🔞</span>
+          <span class="rule-name">Contenu à caractère sexuel</span>
+          <span class="rule-badge badge-danger">Strictement Interdit</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Les scènes à caractère sexuel, explicite ou pornographique sont strictement interdites. Toute allusion suggestive doit rester subtile et appropriée, sans forcer l'interaction sur un autre joueur.</p>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">03</span>
+          <span class="rule-icon">⚠️</span>
+          <span class="rule-name">Scènes sensibles</span>
+          <span class="rule-badge badge-warn">Encadré</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Les thèmes tels que suicide, violence extrême, torture psychologique ou discrimination doivent être traités avec prudence, et jamais dirigés vers un joueur réel.</p>
+          <div class="note">Si vous souhaitez explorer un sujet sensible, faites-le en accord avec tous les participants et de manière encadrée.</div>
+        </div>
+      </div>
+     
+      <div class="rule info" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">04</span>
+    <span class="rule-icon">🤝</span>
+    <span class="rule-name">Consentement & Limites</span>
+    <span class="rule-badge badge-ok">Fondamental</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Le consentement des joueurs est primordial dans toute scène sensible ou intense.</p>
+    <ul>
+      <li>Un joueur peut refuser ou interrompre une scène à tout moment</li>
+      <li>Aucune pression RP ou HRP ne doit être exercée pour forcer une participation</li>
+      <li>Les scènes psychologiquement lourdes doivent rester modérées et respectueuses</li>
+    </ul>
+    <div class="note">
+Le confort des joueurs prime toujours sur la continuité du RP.
+    </div>
+  </div>
+</div>
+
+      <div class="rule info" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">05</span>
+          <span class="rule-icon">🛡️</span>
+          <span class="rule-name">Respect des joueurs</span>
+          <span class="rule-badge badge-ok">Fondamental</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Aucun joueur ne doit être forcé à participer à des scènes sensibles ou inconfortables.</p>
+          <div class="note">Le refus d'un joueur de participer à un contenu sensible doit toujours être respecté, sans conséquence RP ou HRP.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">06</span>
+          <span class="rule-icon">🗺️</span>
+          <span class="rule-name">Zones restreintes & intégrité de la map</span>
+          <span class="rule-badge badge-danger">Grave</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Il est strictement interdit de tenter d'accéder aux zones réservées au staff. Toute tentative est sanctionnée au niveau Grave (voir l'Échelle des Sanctions) :</p>
+          <ul>
+            <li>Intrusion ou exploration non autorisée</li>
+            <li>Exploitation de glitch pour accéder à des zones restreintes</li>
+            <li>Contournement ou destruction des limites de la carte</li>
+            <li>Altération volontaire du labyrinthe ou de ses structures, sans autorisation</li>
+          </ul>
+          <div class="note">Le labyrinthe et ses structures font partie intégrante de l'expérience. Toute altération n'ayant pas fait l'objet d'une demande par ticket ou helpstaff sera sanctionnée.</div>
+        </div>
+      </div>
+
+      <div class="rule danger" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">07</span>
+    <span class="rule-icon">🖥️</span>
+    <span class="rule-name">Mods, logiciels & outils tiers</span>
+    <span class="rule-badge badge-danger">Grave</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Il est strictement interdit d'utiliser des mods, logiciels ou outils tiers permettant d'obtenir un avantage injustifié ou d'accéder à des informations normalement indisponibles en jeu.</p>
+    <ul>
+      <li>Utilisation de logiciels ou mods de triche</li>
+      <li>Utilisation de cartes ou outils permettant de révéler des zones normalement inconnues</li>
+      <li>Utilisation de logiciels de vision ou d'informations supplémentaires non accessibles normalement</li>
+      <li>Utilisation de tout autre outil externe donnant un avantage déloyal</li>
+    </ul>
+    <div class="note">Tout outil ou logiciel permettant de contourner les mécaniques prévues par le serveur ou de compromettre l'équité entre les joueurs pourra faire l'objet d'une sanction. En cas de doute sur l'utilisation d'un mod, il est recommandé de contacter le staff avant de l'utiliser.</div>
+  </div>
+</div>
+
+<div class="rule danger" onclick="toggleRule(this)">
+  <div class="rule-head">
+    <span class="rule-index">08</span>
+    <span class="rule-icon">🎒</span>
+    <span class="rule-name">Loots des créatures du Labyrinthe</span>
+    <span class="rule-badge badge-danger">Interdit</span>
+    <span class="rule-chevron">▶</span>
+  </div>
+  <div class="rule-body">
+    <p>Sauf indication contraire du staff, il est interdit de conserver les objets obtenus sur les créatures du Labyrinthe.</p>
+    <ul>
+      <li>Les loots doivent être laissés sur place après la mort de la créature</li>
+      <li>Les objets récupérés doivent être remis au staff lorsqu'une récupération est nécessaire</li>
+      <li>Les loots ne doivent pas être stockés dans les inventaires, coffres ou autres moyens de stockage personnels</li>
+    </ul>
+    <div class="note">Cette règle peut faire l'objet d'une exception lorsqu'une indication contraire est donnée par le staff ou dans le cadre d'un événement spécifique.</div>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ CRÉATEURS ══ -->
+  <div class="chapter" id="creators">
+    <div class="chapter-header">
+      <div class="chapter-num">IV</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Quatrième section</div>
+        <div class="chapter-title">Règles pour les Créateurs de Contenu</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <div class="rules-list">
+
+      <div class="rule info" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">01</span>
+          <span class="rule-icon">🎯</span>
+          <span class="rule-name">Égalité & Candidature</span>
+          <span class="rule-badge badge-info">Important</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Aucun créateur, qu'il soit connu ou débutant, ne bénéficie d'un traitement particulier pour rejoindre le serveur.</p>
+          <div class="note">Le processus d'admission est identique pour tous : candidature → entretien → validation.</div>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">02</span>
+          <span class="rule-icon">🎬</span>
+          <span class="rule-name">Respect du RP & du Contenu</span>
+          <span class="rule-badge badge-warn">Obligatoire</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <ul>
+            <li>Les informations obtenues via un stream ou une vidéo ne doivent jamais influencer le jeu</li>
+            <li>Tout harcèlement ou tentative d'attirer l'attention d'un créateur dans ses contenus sera sanctionné</li>
+            <li>Ne prenez pas pour acquis ce que vous voyez en RP sur un stream — tout est sujet à vérification</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule info" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">03</span>
+          <span class="rule-icon">📸</span>
+          <span class="rule-name">Utilisation des images & vidéos</span>
+          <span class="rule-badge badge-info">À savoir</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Les captures ou extraits de stream peuvent être consultés par le staff en cas de litige ou d'infraction.</p>
+          <div class="note">Soyez conscient que vos actions et interactions visibles peuvent servir à clarifier une situation.</div>
+        </div>
+      </div>
+
+      <div class="rule" onclick="toggleRule(this)">
+        <div class="rule-head">
+          <span class="rule-index">04</span>
+          <span class="rule-icon">📢</span>
+          <span class="rule-name">Promotion limitée</span>
+          <span class="rule-badge badge-warn">Encadré</span>
+          <span class="rule-chevron">▶</span>
+        </div>
+        <div class="rule-body">
+          <p>Les créateurs peuvent partager leurs streams uniquement dans le canal dédié, c'est à dire le channel streams.</p>
+          <div class="note">Pour pouvoir mettre vos annonces de streams dans le canal stream, faites un ticket pour demander le rôle.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ SANCTIONS TABLE ══ -->
+  <div class="chapter" id="sanctions">
+    <div class="chapter-header">
+      <div class="chapter-num" style="font-size:42px; padding-top:10px;">⚖</div>
+      <div class="chapter-meta" style="padding-top:14px;">
+        <div class="chapter-label">Récapitulatif</div>
+        <div class="chapter-title">Échelle des Sanctions</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Cette échelle sert de référence. Le staff adapte la sanction selon la gravité, la répétition et le contexte : une récidive peut faire passer une infraction au niveau supérieur.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Infraction</th>
+            <th>Sévérité</th>
+            <th>Sanction habituelle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bunny hop, AFK RP, HRP abusif</td>
+            <td><span class="rule-badge badge-info">Légère</span></td>
+            <td>Avertissement</td>
+          </tr>
+          <tr>
+            <td>Spam, flood, mentions abusives</td>
+            <td><span class="rule-badge badge-info">Légère</span></td>
+            <td>Avertissement</td>
+          </tr>
+          <tr>
+            <td>Pseudo, nom RP ou photo de profil inapproprié</td>
+            <td><span class="rule-badge badge-info">Légère</span></td>
+            <td>Avertissement + modification demandée</td>
+          </tr>
+          <tr>
+            <td>Powergaming, Fear RP, No Pain RP, Value of Life</td>
+            <td><span class="rule-badge badge-warn">Modérée</span></td>
+            <td>Avertissement + restriction temporaire</td>
+          </tr>
+          <tr>
+            <td>Publicité non autorisée</td>
+            <td><span class="rule-badge badge-warn">Modérée</span></td>
+            <td>Avertissement + restriction temporaire</td>
+          </tr>
+          <tr>
+            <td>Loots de créatures conservés</td>
+            <td><span class="rule-badge badge-warn">Modérée</span></td>
+            <td>Avertissement + restriction temporaire</td>
+          </tr>
+          <tr>
+            <td>Vol ou pillage sans contexte RP</td>
+            <td><span class="rule-badge badge-warn">Modérée</span></td>
+            <td>Avertissement + restriction temporaire</td>
+          </tr>
+          <tr>
+            <td>Metagaming, Combat Logging</td>
+            <td><span class="rule-badge badge-warn">Sérieuse</span></td>
+            <td>Bannissement temporaire</td>
+          </tr>
+          <tr>
+            <td>Compte secondaire non déclaré</td>
+            <td><span class="rule-badge badge-warn">Sérieuse</span></td>
+            <td>Bannissement temporaire</td>
+          </tr>
+          <tr>
+            <td>Exploitation de bug non signalé</td>
+            <td><span class="rule-badge badge-warn">Sérieuse</span></td>
+            <td>Bannissement temporaire</td>
+          </tr>
+          <tr>
+            <td>Freekill, Revenge Kill, abus récidiviste</td>
+            <td><span class="rule-badge badge-danger">Grave</span></td>
+            <td>Bannissement temporaire ou définitif</td>
+          </tr>
+          <tr>
+            <td>Mods, logiciels ou outils tiers (triche)</td>
+            <td><span class="rule-badge badge-danger">Grave</span></td>
+            <td>Bannissement temporaire ou définitif</td>
+          </tr>
+          <tr>
+            <td>Zones restreintes, glitch d'accès, altération du labyrinthe</td>
+            <td><span class="rule-badge badge-danger">Grave</span></td>
+            <td>Bannissement temporaire ou définitif</td>
+          </tr>
+          <tr>
+            <td>Contenu sexuel, harcèlement, propos haineux, contenu illégal</td>
+            <td><span class="rule-badge badge-danger">Critique</span></td>
+            <td>Bannissement définitif immédiat</td>
+          </tr>
+          <tr>
+            <td>Liens malveillants, phishing, arnaques</td>
+            <td><span class="rule-badge badge-danger">Critique</span></td>
+            <td>Bannissement définitif immédiat</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pull-quote" style="margin-top:48px;">
+      <p>Ce règlement est susceptible d'être modifié à tout moment. Toute modification fera l'objet d'une annonce officielle afin que vous en soyez informés. Les décisions de l'équipe de modération font foi ; elles peuvent toutefois être contestées par ticket, jamais en message privé.</p>
+    </div>
+<div class="pull-quote">
+  <p>Le serveur privilégie une immersion sérieuse, cohérente et progressive. Le roleplay prime toujours sur la performance, l'optimisation ou la recherche de victoire.</p>
+</div>
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  <p>
+    <strong>The Forgotten Maze</strong> — Règlement Officiel<br>
+    Applicable à tous les membres sans exception.<br>
+    En jouant, vous acceptez l'intégralité de ce document.
+  </p>
+</div>
+
+<script>
+  // ─── MODE LECTURE FACILE (persistance) ───
+  (function () {
+    try {
+      if (localStorage.getItem('forgottenMazeDyslexicMode') === '1') {
+        document.body.classList.add('dyslexic-mode');
+        var btn = document.getElementById('dysToggle');
+        if (btn) btn.classList.add('active');
+      }
+    } catch (e) {}
+  })();
+
+  function toggleDyslexicMode() {
+    document.body.classList.toggle('dyslexic-mode');
+    const active = document.body.classList.contains('dyslexic-mode');
+    const btn = document.getElementById('dysToggle');
+    if (btn) btn.classList.toggle('active', active);
+    try { localStorage.setItem('forgottenMazeDyslexicMode', active ? '1' : '0'); } catch (e) {}
+  }
+
+  // ─── ACCORDION ───
+  function toggleRule(el) { el.classList.toggle('open'); }
+
+  // ─── NAV ACTIVE ───
+  const sections = document.querySelectorAll('.chapter[id]');
+  const navLinks  = document.querySelectorAll('.nav a');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const l = document.querySelector(`.nav a[href="#${e.target.id}"]`);
+        if (l) l.classList.add('active');
+      }
+    });
+  }, { threshold: 0.25 });
+
+  sections.forEach(s => io.observe(s));
+
+  // ─── SMOOTH SCROLL ───
+  navLinks.forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // ─── SCROLL REVEAL ───
+  const revealIO = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.06 });
+
+  document.querySelectorAll('.chapter').forEach(c => revealIO.observe(c));
+
+  // ─── PARTICLES ───
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+  function mkP() {
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.1 + 0.2,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: -Math.random() * 0.18 - 0.04,
+      life: Math.random(),
+      decay: Math.random() * 0.0014 + 0.0004,
+      type: Math.random() > 0.65 ? 'ember' : 'fog'
+    };
+  }
+
+  function init(n = 75) { pts = []; for (let i = 0; i < n; i++) { const p = mkP(); p.life = Math.random(); pts.push(p); } }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let p of pts) {
+      const a = Math.sin(p.life * Math.PI) * 0.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.type === 'ember' ? `rgba(201,124,48,${a})` : `rgba(140,160,200,${a * 0.4})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy; p.life += p.decay;
+      if (p.life >= 1 || p.y < 0) { Object.assign(p, mkP()); p.y = H + 5; p.life = 0; }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize(); init(); draw();
+  window.addEventListener('resize', () => { resize(); init(); });
+
+  // ─── SOMMAIRE LATÉRAL (généré automatiquement) ───
+  (function () {
+    const list    = document.getElementById('tocList');
+    const btn     = document.getElementById('tocBtn');
+    const overlay = document.getElementById('tocOverlay');
+    const closeBt = document.getElementById('tocClose');
+    const chapters = document.querySelectorAll('.chapter[id]');
+
+    // Badge NEW : ajouté automatiquement aux règles portant l'attribut data-new
+    document.querySelectorAll('.rule[data-new]').forEach(r => {
+      const head = r.querySelector('.rule-head');
+      if (!head || head.querySelector('.new-badge')) return;
+      const b = document.createElement('span');
+      b.className = 'new-badge';
+      b.textContent = 'NEW';
+      head.insertBefore(b, r.querySelector('.rule-chevron'));
+    });
+
+    function openToc()  { document.body.classList.add('toc-open'); }
+    function closeToc() { document.body.classList.remove('toc-open'); }
+
+    chapters.forEach(ch => {
+      const num   = ch.querySelector('.chapter-num')?.textContent.trim() || '';
+      const title = ch.querySelector('.chapter-title')?.textContent.trim() || ch.id;
+      const rules = ch.querySelectorAll('.rule');
+      const hasNew = !!ch.querySelector('.rule[data-new]');
+
+      const li = document.createElement('li');
+      li.className = 'toc-chap';
+      li.dataset.target = ch.id;
+      if (hasNew) li.classList.add('expanded');
+
+      let html = `<div class="toc-chap-row">
+        <a class="toc-chap-link" href="#${ch.id}"><span class="toc-num">${num}</span><span>${title}</span>${hasNew ? '<span class="new-badge mini">NEW</span>' : ''}</a>
+        ${rules.length ? '<button class="toc-expand" aria-label="Déplier les règles">▶</button>' : ''}
+      </div>`;
+
+      if (rules.length) {
+        html += '<ul class="toc-sub">';
+        rules.forEach((r, i) => {
+          if (!r.id) r.id = `${ch.id}-r${i + 1}`;
+          const idx  = r.querySelector('.rule-index')?.textContent.trim() || (i + 1);
+          const name = r.querySelector('.rule-name')?.textContent.trim() || '';
+          const isNew = r.hasAttribute('data-new');
+          html += `<li><a href="#${r.id}" data-rule="1"><span class="toc-sub-num">${idx}</span><span>${name}</span>${isNew ? '<span class="new-badge mini">NEW</span>' : ''}</a></li>`;
+        });
+        html += '</ul>';
+      }
+
+      li.innerHTML = html;
+      list.appendChild(li);
+    });
+
+    // Dépliage manuel d'un chapitre
+    list.addEventListener('click', e => {
+      const exp = e.target.closest('.toc-expand');
+      if (exp) { exp.closest('.toc-chap').classList.toggle('expanded'); return; }
+
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      closeToc();
+      if (!target) return;
+      if (a.dataset.rule) target.classList.add('open'); // ouvre la règle ciblée
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+    });
+
+    btn.addEventListener('click', openToc);
+    overlay.addEventListener('click', closeToc);
+    closeBt.addEventListener('click', closeToc);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeToc(); });
+
+    // Chapitre courant mis en évidence selon le défilement
+    const tocChaps = list.querySelectorAll('.toc-chap');
+    let ticking = false;
+    function updateCurrent() {
+      let current = chapters[0]?.id;
+      chapters.forEach(ch => { if (ch.getBoundingClientRect().top < 160) current = ch.id; });
+      tocChaps.forEach(li => {
+        const on = li.dataset.target === current;
+        li.classList.toggle('current', on);
+        if (on) li.classList.add('expanded');
+      });
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateCurrent); }
+    }, { passive: true });
+    updateCurrent();
+  })();
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

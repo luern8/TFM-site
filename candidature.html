@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Candidature — The Forgotten Maze</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #06080e;
+    --bg2:       #090c15;
+    --surface:   #0d1020;
+    --surface2:  #111428;
+    --border:    #1a1f33;
+    --border2:   #232840;
+    --ember:     #c97c30;
+    --ember2:    #e8a84a;
+    --fog:       #94aed4;
+    --fog2:      #c8daf4;
+    --cold:      #3d6080;
+    --green:     #4bc890;
+    --red:       #c84b4b;
+    --text:      #eceef8;
+    --text-muted:#9298bc;
+    --text-dim:  #858db3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* ─── CANVAS ─── */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .ambient {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 85%, rgba(201,124,48,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 85% 15%, rgba(61,96,128,0.07) 0%, transparent 60%);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 72vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 40px 60px;
+    z-index: 1;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(26,31,51,0.2) 80px, rgba(26,31,51,0.2) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(26,31,51,0.12) 80px, rgba(26,31,51,0.12) 81px);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px, 6vw, 76px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--text);
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    display: block;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.5em;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    color: var(--fog);
+    margin-top: 8px;
+  }
+
+  .hero-divider {
+    width: 100px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+    margin: 36px auto;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.65s forwards;
+  }
+
+  .hero-intro {
+    max-width: 600px;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    line-height: 2;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.85s forwards;
+    margin-bottom: 48px;
+  }
+
+  /* ─── CTA BUTTON ─── */
+  .cta-wrap {
+    opacity: 0;
+    animation: riseIn 0.9s ease 1.05s forwards;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 44px;
+    background: var(--ember);
+    color: #0a0b0f;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cta-btn:hover {
+    background: var(--ember2);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,124,48,0.35);
+  }
+
+  .cta-btn:hover::before { opacity: 1; }
+
+  .cta-btn svg {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.3s;
+  }
+
+  .cta-btn:hover svg { transform: translateX(4px); }
+
+  .cta-note {
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── WRAPPER ─── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 90px 48px;
+  }
+
+  /* ─── SECTION TITLE ─── */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 48px;
+  }
+
+  .sec-num {
+    font-family: 'Cinzel', serif;
+    font-size: 52px;
+    font-weight: 400;
+    color: var(--text-dim);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .sec-meta { flex: 1; }
+
+  .sec-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 6px;
+  }
+
+  .sec-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+
+  .sec-rule {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 44px;
+  }
+
+  /* ─── SECTION BLOCK ─── */
+  .section {
+    margin-bottom: 100px;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── FORM FIELDS ─── */
+  .fields-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .field {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .field:hover { border-color: var(--border2); }
+
+  .field-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .field-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .field-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .field-req {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    padding: 3px 9px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .req-yes { background: rgba(201,124,48,0.1); color: var(--ember); border: 1px solid rgba(201,124,48,0.25); }
+  .req-opt { background: rgba(140,160,200,0.08); color: var(--fog); border: 1px solid rgba(140,160,200,0.2); }
+
+  .field-desc {
+    padding-left: 36px;
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .field-desc ul {
+    list-style: none;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-desc ul li {
+    padding-left: 18px;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .field-desc ul li::before {
+    content: '›';
+    position: absolute; left: 0;
+    color: var(--ember);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .field-example {
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: rgba(6,8,14,0.8);
+    border-left: 2px solid var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  /* ─── WARNING BOX ─── */
+  .warn-box {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    background: rgba(201,124,48,0.05);
+    border: 1px solid rgba(201,124,48,0.2);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+
+  .warn-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+  .warn-box p {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  .warn-box strong { color: var(--ember2); font-style: normal; }
+
+  /* ─── SEP ─── */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 72px 0;
+  }
+
+  .sep-line { flex: 1; height: 1px; background: var(--border); }
+  .sep-icon { font-family: 'Cinzel', serif; font-size: 16px; color: var(--text-dim); }
+
+  /* ─── EXAMPLE CARD ─── */
+  .example-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .example-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .example-bar-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--ember);
+    opacity: 0.6;
+  }
+
+  .example-bar span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+
+  .example-inner {
+    padding: 40px 44px;
+  }
+
+  /* ─── EXAMPLE BLOCK ─── */
+  .ex-section {
+    margin-bottom: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ex-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .ex-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ex-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .ex-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px 24px;
+    margin-bottom: 10px;
+    align-items: baseline;
+  }
+
+  .ex-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    padding-top: 2px;
+  }
+
+  .ex-val {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .ex-val strong { color: var(--text); font-weight: 400; }
+
+  .ex-val.story {
+    font-style: italic;
+    line-height: 2;
+    font-size: 16px;
+    color: var(--text-muted);
+    border-left: 2px solid var(--border);
+    padding-left: 20px;
+    margin-top: 4px;
+  }
+
+  .ex-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    margin-top: 2px;
+  }
+
+  .tag-green { background: rgba(75,200,144,0.1); color: var(--green); border: 1px solid rgba(75,200,144,0.25); }
+  .tag-red { background: rgba(200,75,75,0.1); color: var(--red); border: 1px solid rgba(200,75,75,0.25); }
+  .tag-fog { background: rgba(140,160,200,0.08); color: var(--fog); border: 1px solid rgba(140,160,200,0.2); }
+
+  /* ─── BOTTOM CTA ─── */
+  .bottom-cta {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 80px 40px 100px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-cta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+
+  .bottom-cta-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 4vw, 40px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .bottom-cta-sub {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    max-width: 440px;
+    margin: 0 auto 44px;
+    line-height: 1.9;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ember); }
+
+  @media (max-width: 600px) {
+    .wrapper { padding: 60px 22px; }
+    .example-inner { padding: 28px 22px; }
+    .ex-row { grid-template-columns: 1fr; gap: 4px; }
+    .ex-key { color: var(--ember); }
+    .hero { padding: 70px 24px 50px; }
+    .dys-toggle { bottom: 18px; right: 18px; width: 46px; height: 46px; font-size: 15px; }
+    .dys-toggle-label { bottom: 70px; right: 18px; }
+  }
+
+  /* ─── MODE LECTURE FACILE (TOGGLE) ─── */
+  .dys-toggle {
+    position: fixed; bottom: 28px; right: 28px; z-index: 300;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border2);
+    color: var(--ember); font-family: 'Cinzel', serif; font-size: 17px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    transition: border-color .25s, transform .2s, background .25s;
+  }
+  .dys-toggle:hover { border-color: var(--ember); transform: translateY(-2px); }
+  .dys-toggle.active { background: var(--ember); color: var(--bg); border-color: var(--ember); }
+  .dys-toggle-label {
+    position: fixed; bottom: 86px; right: 24px; z-index: 300;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em;
+    color: var(--text-dim); background: rgba(6,8,14,.9); padding: 5px 11px; border: 1px solid var(--border);
+    opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap;
+  }
+  .dys-toggle:hover + .dys-toggle-label { opacity: 1; }
+
+  body.dyslexic-mode {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    font-size: 19px !important; line-height: 2 !important;
+    letter-spacing: .02em !important; word-spacing: .08em !important;
+  }
+  body.dyslexic-mode * {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    letter-spacing: .02em !important; line-height: 1.9 !important;
+  }
+  body.dyslexic-mode .hero-title, body.dyslexic-mode .sec-title, body.dyslexic-mode .sec-num,
+  body.dyslexic-mode .field-name, body.dyslexic-mode .bottom-cta-title {
+    font-family: Verdana, Arial, sans-serif !important; font-weight: 700 !important;
+  }
+  body.dyslexic-mode .field-desc, body.dyslexic-mode .warn-box p, body.dyslexic-mode .hero-intro,
+  body.dyslexic-mode .bottom-cta-sub, body.dyslexic-mode .ex-val {
+    font-style: normal !important; font-size: 1.05em !important;
+  }
+  /* ─── TABLEAU DES QUOTAS ─── */
+  #s-quotas .sec-rule { margin-bottom: 26px; }
+  #s-quotas .sec-header { flex-wrap: wrap; }
+
+  .collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+  .collapse-btn:hover, .collapse-btn:focus-visible {
+    color: var(--ember2);
+    border-color: var(--ember);
+    background: rgba(201,124,48,0.08);
+    outline: none;
+  }
+  .collapse-btn svg { width: 12px; height: 12px; transition: transform 0.3s ease; }
+  .collapse-btn[aria-expanded="false"] svg { transform: rotate(180deg); }
+
+  /* résumé (toujours visible, même réduit) */
+  .quota-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .quota-summary .q-sum-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-right: 4px;
+  }
+  .quota-summary .status-badge b { font-weight: 500; margin-right: 6px; }
+
+  /* corps repliable */
+  .quota-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.4s ease;
+  }
+  .quota-body.collapsed { grid-template-rows: 0fr; }
+  .quota-body-inner { overflow: hidden; min-height: 0; padding-top: 24px; }
+  .quota-body.collapsed .quota-body-inner { visibility: hidden; transition: visibility 0s 0.4s; }
+
+  .quota-intro {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+
+  .quota-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background:
+      linear-gradient(180deg, rgba(201,124,48,0.04), transparent 120px),
+      var(--surface);
+    border: 1px solid var(--border2);
+  }
+
+  .quota-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .quota-table th,
+  .quota-table td {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .quota-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--ember);
+    white-space: nowrap;
+  }
+
+  .quota-table td:first-child { min-width: 220px; }
+  .quota-table td:nth-child(2) { white-space: nowrap; }
+  .quota-table td:nth-child(3) {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .quota-table td:first-child strong {
+    font-family: 'Cinzel', serif;
+    font-weight: 400;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .q-ico { display: inline-block; width: 30px; font-size: 18px; }
+
+  .quota-table tbody tr { transition: background 0.25s ease; }
+  .quota-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+  .quota-table tbody tr:last-child td { border-bottom: none; }
+
+  /* liseré de couleur selon le statut (classe posée par le script) */
+  .quota-table tr.q-open    td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+  .quota-table tr.q-discuss td:first-child { box-shadow: inset 3px 0 0 var(--ember2); }
+  .quota-table tr.q-closed  td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+  .quota-table tr.q-closed td:first-child strong { color: var(--text-muted); }
+
+  .q-new {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 1px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #0a0b0f;
+    background: var(--ember2);
+    vertical-align: middle;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .quota-table .status-badge::before,
+  .quota-summary .status-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 9px;
+    flex-shrink: 0;
+  }
+  .quota-summary .status-badge::before { margin-right: 8px; }
+
+  .status-open {
+    background: rgba(75, 200, 144, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(75, 200, 144, 0.32);
+  }
+
+  .status-discuss {
+    background: rgba(201, 124, 48, 0.14);
+    color: var(--ember2);
+    border: 1px solid rgba(201, 124, 48, 0.35);
+  }
+
+  .status-closed {
+    background: rgba(200, 75, 75, 0.12);
+    color: var(--red);
+    border: 1px solid rgba(200, 75, 75, 0.32);
+  }
+
+  @media (max-width: 640px) {
+    .collapse-btn { margin-left: auto; }
+    .quota-table thead { display: none; }
+    .quota-table, .quota-table tbody, .quota-table tr, .quota-table td { display: block; width: 100%; }
+    .quota-table tr { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    .quota-table tbody tr:last-child { border-bottom: none; }
+    .quota-table td { padding: 4px 0; border: none; min-width: 0 !important; }
+    .quota-table td:nth-child(2) { margin: 6px 0 8px; }
+    .quota-table tr.q-open, .quota-table tr.q-discuss, .quota-table tr.q-closed { border-left: 3px solid transparent; }
+    .quota-table tr.q-open    { border-left-color: var(--green); }
+    .quota-table tr.q-discuss { border-left-color: var(--ember2); }
+    .quota-table tr.q-closed  { border-left-color: var(--red); }
+    .quota-table tr td:first-child { box-shadow: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quota-body, .collapse-btn svg { transition: none; }
+  }
+
+  /* ─── PROFILS RECHERCHÉS ─── */
+  .recruit {
+    position: relative;
+    margin-bottom: 64px;
+    padding: 26px 30px 22px;
+    background:
+      linear-gradient(135deg, rgba(201,124,48,0.09), transparent 60%),
+      var(--surface);
+    border: 1px solid var(--border2);
+    border-left: 2px solid var(--ember);
+    overflow: hidden;
+  }
+  .recruit[hidden] { display: none; }
+
+  .recruit::before {
+    content: '';
+    position: absolute; top: 0; bottom: 0; left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(232,168,74,0.07), transparent);
+    animation: recruitSweep 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .recruit-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 18px;
+  }
+
+  .recruit-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ember2);
+  }
+
+  .recruit-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ember2);
+    animation: recruitPulse 1.8s ease-out infinite;
+    flex-shrink: 0;
+  }
+
+  .recruit-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .recruit-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+  }
+
+  .recruit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    color: var(--text);
+    background: rgba(201,124,48,0.08);
+    border: 1px solid rgba(201,124,48,0.45);
+    cursor: default;
+    transition: all 0.25s ease;
+  }
+
+  button.recruit-chip { cursor: pointer; }
+
+  button.recruit-chip:hover,
+  button.recruit-chip:focus-visible {
+    background: rgba(201,124,48,0.18);
+    border-color: var(--ember2);
+    box-shadow: 0 0 18px rgba(201,124,48,0.25);
+    outline: none;
+  }
+
+  button.recruit-chip[aria-expanded="true"] {
+    background: var(--ember);
+    border-color: var(--ember);
+    color: #0a0b0f;
+  }
+
+  .recruit-chip .rc-icon { font-size: 15px; line-height: 1; }
+
+  .recruit-chip .rc-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ember2);
+  }
+  button.recruit-chip[aria-expanded="true"] .rc-note { color: #0a0b0f; }
+
+  .recruit-chev {
+    width: 10px; height: 10px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  button.recruit-chip[aria-expanded="true"] .recruit-chev { transform: rotate(180deg); }
+
+  /* panneau d'explication (déroulant) */
+  .recruit-why {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+  }
+  .recruit-why.open { grid-template-rows: 1fr; }
+  .recruit-why-inner { overflow: hidden; min-height: 0; }
+
+  .recruit-why-text {
+    margin-top: 18px;
+    padding: 4px 0 4px 18px;
+    border-left: 1px solid var(--ember);
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--text-muted);
+  }
+  .recruit-why-text strong {
+    display: block;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ember2);
+    margin-bottom: 4px;
+  }
+
+  @keyframes recruitPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(232,168,74,0.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(232,168,74,0); }
+    100% { box-shadow: 0 0 0 0 rgba(232,168,74,0); }
+  }
+
+  @keyframes recruitSweep {
+    0%, 55% { left: -40%; }
+    100%    { left: 130%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recruit::before, .recruit-dot { animation: none; }
+    .recruit-why, .recruit-chev { transition: none; }
+  }
+
+  @media (max-width: 600px) {
+    .recruit { padding: 20px 18px 18px; margin-bottom: 48px; }
+    .recruit-label { font-size: 12px; }
+  }
+
+  /* ─── AVERTISSEMENT STAFF ─── */
+.staff-warn {
+  margin-bottom: 48px;
+  padding: 26px 30px;
+  background: rgba(200,75,75,0.07);
+  border: 1px solid rgba(200,75,75,0.35);
+  border-left: 3px solid var(--red);
+  color: var(--text-muted);
+}
+.staff-warn-title {
+  font-family: 'Cinzel', serif;
+  font-size: 19px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.staff-warn p { margin-top: 10px; }
+.staff-warn ul { margin: 8px 0 0 22px; }
+.staff-warn li::marker { color: var(--red); }
+.staff-warn strong { color: var(--ember2); }
+@media (max-width: 600px) { .staff-warn { padding: 20px 18px; } }
+
+/* ─── AMÉLIORATIONS ─── */
+.hero::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%2394aed4' stroke-opacity='.09' stroke-width='2'%3E%3Cpath d='M0 1H60V20H20V60H40V40H80M60 80V60H80M1 20V80H20'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse at center,transparent 15%,#000 80%);mask-image:radial-gradient(ellipse at center,transparent 15%,#000 80%)}
+.stamp{position:absolute;top:38px;right:6%;transform:rotate(9deg);padding:4px 16px;border:3px double var(--red);color:var(--red);font:600 17px 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.toc{position:sticky;top:0;z-index:200;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;padding:10px 16px;background:rgba(6,8,14,.94);border-bottom:1px solid var(--border2)}
+.toc a{color:var(--text-muted);text-decoration:none;font:14px 'Cinzel',serif}
+.toc a:hover,.toc a:focus-visible{color:var(--ember2)}
+.section{scroll-margin-top:90px;margin-bottom:88px}
+.fields-grid{gap:0;background:var(--surface);border:1px solid var(--border)}
+.fields-grid .field{border:0;border-bottom:1px solid var(--border)}
+.fields-grid .field:last-child{border-bottom:0}
+.ex-details summary{cursor:pointer;padding:16px 24px;border:1px solid var(--ember);color:var(--ember2);font-family:'Cinzel',serif;text-align:center}
+.ex-details[open] summary{margin-bottom:20px}
+@media(max-width:600px){.stamp{position:static;margin-bottom:22px;font-size:13px}.toc{gap:2px 14px}}
+</style>
+<link rel="stylesheet" href="assets/menu.css">
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="ambient"></div>
+
+
+<button class="dys-toggle" id="dysToggle" onclick="toggleDyslexicMode()" aria-label="Activer le mode lecture facile" title="Mode lecture facile">Aa</button>
+<div class="dys-toggle-label">Lecture facile</div>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-eyebrow">Protocole d'admission — W.I.C.K.E.D Dossier Sujet</div>
+  <div class="stamp" aria-hidden="true">Confidentiel</div>
+  <h1 class="hero-title">
+    Faire sa candidature
+    <em>The Forgotten Maze</em>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-intro">
+    Avant d'intégrer le Labyrinthe, chaque sujet doit soumettre un dossier complet. Ce guide t'explique comment le remplir correctement — et un exemple détaillé t'attend plus bas.
+  </p>
+  <div class="cta-wrap">
+    <a href="https://forms.gle/N5ytDRUq45kFiunE9" target="_blank" class="cta-btn">
+      Accéder au formulaire
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+    <div class="cta-note">Formulaire Google Forms — Réponse sous 48–72h</div>
+  </div>
+</div>
+
+<!-- ─── GUIDE ─── -->
+<nav class="toc" aria-label="Sommaire">
+<a href="#s-quotas">Quotas</a><a href="#s1">Joueur</a><a href="#s2">Personnage</a><a href="#s3">Pouvoirs</a><a href="#s4">Règlement</a><a href="#example">Exemple</a>
+</nav>
+<div class="wrapper">
+
+  <!-- ══ AVERTISSEMENT STAFF ══ -->
+<div class="staff-warn" role="note">
+  <div class="staff-warn-title"><span aria-hidden="true">⚠️</span> À lire avant de créer ton personnage</div>
+  <p>Tu es libre d’imaginer ton lore, tes facultés et ton histoire. Cependant, le staff (plus précisément les <strong>Game Designers et Game Masters</strong>) se réserve le droit de :</p>
+  <ul>
+    <li>modifier des facultés ;</li>
+    <li>en retirer ;</li>
+    <li>en créer de nouvelles ;</li>
+    <li>refuser entièrement ce qui est proposé dans ta candidature pour créer autre chose.</li>
+  </ul>
+  <p><strong>Une capacité présente dans ta candidature ne sera pas forcément disponible en jeu.</strong> Certaines ne le seront <strong>jamais</strong> : cela reste au bon vouloir du staff.</p>
+  <p>Si toutes tes facultés doivent être changées, un ticket sera en général ouvert pour en discuter avec toi. N’hésite pas non plus à <strong>créer un ticket</strong> pour en savoir plus.</p>
+</div>
+<!-- Profils recherchés — rempli par le script (voir CONFIG en haut du bloc script) -->
+<div class="recruit" id="recruitBanner" hidden></div>
+
+<!-- ══ SECTION QUOTAS ══ -->
+  <div class="section" id="s-quotas">
+    <div class="sec-header">
+      <div class="sec-num">⚖️</div>
+      <div class="sec-meta">
+        <div class="sec-label">Équilibrage du serveur</div>
+        <div class="sec-title">Quotas & État des Candidatures</div>
+      </div>
+      <button type="button" class="collapse-btn" id="quotaToggle" aria-expanded="true" aria-controls="quotaBody">
+        <span class="cb-text">Réduire</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+      </button>
+    </div>
+    <div class="sec-rule"></div>
+
+    <!-- Résumé : rempli automatiquement d'après les lignes du tableau -->
+    <div class="quota-summary" id="quotaSummary"></div>
+
+    <div class="quota-body" id="quotaBody">
+      <div class="quota-body-inner">
+
+        <p class="quota-intro">
+          Afin de maintenir une expérience immersive, riche et diversifiée pour l'ensemble des joueurs, nous régulons certains types de personnages ou de capacités sur le plateau. Ces quotas sont ajustés régulièrement selon l'évolution du roleplay. Nous pouvons aussi ajouter des éléments soumis à des quotas, si nous le trouvons pertinent.
+        </p>
+
+        <div class="quota-table-wrap">
+          <table class="quota-table">
+            <thead>
+              <tr>
+                <th>Type / Concept de personnage</th>
+                <th>Statut</th>
+                <th>Notes & Précisions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!--
+                AJOUTER UNE LIGNE : copie un <tr> ci-dessous.
+                Statuts : status-open (Ouvert) | status-discuss (À discuter) | status-closed (Fermé)
+                Option  : ajoute data-new à <tr> pour afficher une pastille "Nouveau" → <tr data-new>
+              -->
+              <tr>
+                <td><span class="q-ico">🧛</span><strong>Personnages vampires</strong></td>
+                <td><span class="status-badge status-discuss">À discuter</span></td>
+                <td>Limité afin de préserver l'équilibre des factions et l'ambiance globale.</td>
+              </tr>
+              <tr>
+                <td><span class="q-ico">♾️</span><strong>Personnages dotés d'immortalité</strong></td>
+                <td><span class="status-badge status-closed">Fermé</span></td>
+                <td>Toute forme d'immortalité (biologique, régénération absolue, etc.) est suspendue pour le moment.</td>
+              </tr>
+              <tr>
+                <td><span class="q-ico">🌍</span><strong>Personnages liés à l'Outreterre</strong></td>
+                <td><span class="status-badge status-open">Ouvert</span></td>
+                <td>Incorpore une origine ou une connexion cohérente avec l'univers. Merci de bien lire le lore de l'OutreTerre avant de faire une candidature liée à celle-ci.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- ══ SECTION 1 : INFOS JOUEUR ══ -->
+  <div class="section" id="s1">
+    <div class="sec-header">
+      <div class="sec-num">I</div>
+      <div class="sec-meta">
+        <div class="sec-label">Première partie</div>
+        <div class="sec-title">Informations Joueur</div>
+      </div>
+    </div>
+    <div class="sec-rule"></div>
+
+    <div class="fields-grid">
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">🎮</div>
+          <div class="field-name">Pseudo Minecraft</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Ton pseudo exact en jeu — celui avec lequel tu te connecteras au serveur. Attention aux majuscules et à l'orthographe, c'est ce qui sera utilisé pour te whitelist.
+          <div class="field-example">ex : ShadowNox</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">💬</div>
+          <div class="field-name">Pseudo Discord</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Ton pseudo Discord. C'est le canal principal de contact si ta candidature est acceptée ou si le staff a des questions.
+          <div class="field-example">ex : shadow_</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">📖</div>
+          <div class="field-name">Expérience Roleplay</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Décris honnêtement ton niveau et ton parcours RP. Quelques lignes suffisent.
+          <ul>
+            <li>Débutant / Intermédiaire / Avancé</li>
+            <li>Serveurs sur lesquels tu as déjà joué</li>
+            <li>Types de RP pratiqués (médiéval, sci-fi, post-apo…)</li>
+            <li>Ce que tu apprécies ou cherches dans un RP</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2 : ORIGINE PERSO ══ -->
+  <div class="section" id="s2">
+    <div class="sec-header">
+      <div class="sec-num">II</div>
+      <div class="sec-meta">
+        <div class="sec-label">Deuxième partie</div>
+        <div class="sec-title">Origine du Personnage</div>
+      </div>
+    </div>
+    <div class="sec-rule"></div>
+
+    <div class="warn-box">
+      <div class="warn-icon">⚠️</div>
+      <p>Ton personnage a été <strong>capturé par W.I.C.K.E.D</strong> et soumis au Sérum Léthé-9. En jeu, il ne se souvient que de son <strong>prénom</strong>. Tout le reste sert uniquement au lore et à la cohérence RP — le staff s'en sert pour construire l'univers autour de toi.</p>
+    </div>
+
+    <div class="fields-grid">
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">🏷️</div>
+          <div class="field-name">Prénom du personnage</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Un prénom simple et cohérent avec l'univers. Évite les noms trop "troll", humoristiques ou entièrement hors RP. Ça peut être un prénom réel, inventé, ou fantastique.
+          <div class="field-example">ex : Elias, Kira, Voryn, Sael…</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">⏳</div>
+          <div class="field-name">Âge approximatif</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Donne une tranche d'âge cohérente avec ton personnage. Pas besoin d'être exact — l'apparence ou l'impression que dégage le personnage suffit.
+          <ul>
+            <li>Un chiffre précis : 19 ans, 34 ans…</li>
+            <li>Une fourchette : entre 20 et 30 ans</li>
+            <li>Une description : "apparence jeune, âge incertain"</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">🌌</div>
+          <div class="field-name">Dimension / Monde d'origine</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Tu peux venir de n'importe quel univers — l'un des mondes d'origine proposés dans le lore, un monde fantasy, anime, sci-fi, médiéval, post-apocalyptique, Le Seigneur des anneaux, Harry Potter, ou entièrement inventé. Décris brièvement ce monde : son ambiance, ses règles, sa technologie.
+          <div class="field-example">ex : une mégalopole dystopique gouvernée par des IA, un monde médiéval où la magie est interdite…</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">📜</div>
+          <div class="field-name">Histoire du personnage</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Raconte son passé <em>avant</em> sa capture par W.I.C.K.E.D. Qui était-il ? Que faisait-il ? Comment a-t-il rencontré une Brèche ? Comment a-t-il été capturé ? Plus ton histoire est immersive et cohérente, plus elle aura de poids pour le staff.
+          <ul>
+            <li>Tu peux écrire directement dans le formulaire</li>
+            <li>Ou envoyer un lien (Google Doc, ...)</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3 : POUVOIRS ══ -->
+  <div class="section" id="s3">
+    <div class="sec-header">
+      <div class="sec-num">III</div>
+      <div class="sec-meta">
+        <div class="sec-label">Troisième partie</div>
+        <div class="sec-title">Capacités & Pouvoirs</div>
+      </div>
+    </div>
+    <div class="sec-rule"></div>
+
+    <div class="warn-box">
+      <div class="warn-icon">⚡</div>
+      <p>Les pouvoirs sont <strong>autorisés</strong>, mais ils seront <strong>bloqués ou instables</strong> au début de ton expérience dans le Labyrinthe. Ils doivent avoir des <strong>limites claires et réalistes</strong> pour être validés par le staff. Un pouvoir sans faiblesse sera refusé et évidemment tous les pouvoirs seront faits à la manière minecraft, certaines choses ne seront pas possibles mais on fera au mieux.</p>
+    </div>
+
+    <div class="fields-grid">
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">✨</div>
+          <div class="field-name">Possède-t-il des capacités particulières ?</div>
+          <div class="field-req req-yes">Requis</div>
+        </div>
+        <div class="field-desc">
+          Réponds simplement par Oui ou Non. Si ton personnage est entièrement humain et sans capacité spéciale, c'est tout à fait valide — tout sera fait en jeu pour que vous soyez tous à égalité même sans capacités spéciales.
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">🔮</div>
+          <div class="field-name">Description des capacités</div>
+          <div class="field-req req-opt">Si Oui</div>
+        </div>
+        <div class="field-desc">
+          Décris ce que ton personnage peut faire. Sois précis : comment ça fonctionne, dans quelles conditions, quelle en est l'origine.
+          <div class="field-example">ex : contrôle partiel du feu / ralentissement de sa perception du temps / régénération lente des blessures légères…</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">⚔️</div>
+          <div class="field-name">Points forts</div>
+          <div class="field-req req-opt">Si Oui</div>
+        </div>
+        <div class="field-desc">
+          Ce que ces capacités lui permettent de faire efficacement en situation de jeu ou de danger.
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">🩹</div>
+          <div class="field-name">Limites & Faiblesses</div>
+          <div class="field-req req-yes">Très important</div>
+        </div>
+        <div class="field-desc">
+          C'est la partie la plus importante pour l'équilibrage du serveur. Sois honnête et créatif.
+          <ul>
+            <li>Fatigue, épuisement, perte de conscience</li>
+            <li>Durée limitée ou nombre d'utilisations restreint</li>
+            <li>Conditions spécifiques d'activation</li>
+            <li>Perte de contrôle sous stress ou blessure</li>
+            <li>Effets secondaires physiques ou mentaux</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4 : VALIDATION ══ -->
+  <div class="section" id="s4">
+    <div class="sec-header">
+      <div class="sec-num">IV</div>
+      <div class="sec-meta">
+        <div class="sec-label">Dernière étape</div>
+        <div class="sec-title">Validation du Règlement</div>
+      </div>
+    </div>
+    <div class="sec-rule"></div>
+
+    <div class="fields-grid">
+      <div class="field">
+        <div class="field-top">
+          <div class="field-icon">📋</div>
+          <div class="field-name">As-tu lu et accepté le règlement ?</div>
+          <div class="field-req req-yes">Obligatoire</div>
+        </div>
+        <div class="field-desc">
+          Une réponse "Non" entraîne le refus automatique de la candidature. Assure-toi d'avoir lu l'intégralité du règlement RP et Discord avant de soumettre ton dossier.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EXEMPLE ══ -->
+  <div class="section" id="example">
+    <div class="sec-header">
+      <div class="sec-num" style="font-size:36px; padding-top:8px;">🧪</div>
+      <div class="sec-meta">
+        <div class="sec-label">Modèle de référence</div>
+        <div class="sec-title">Exemple de Candidature Complète</div>
+      </div>
+    </div>
+    <div class="sec-rule"></div>
+
+    <details class="ex-details"><summary>Voir l’exemple complet</summary>
+<div class="example-wrap">
+      <div class="example-bar">
+        <div class="example-bar-dot"></div>
+        <span>DOSSIER SUJET — W.I.C.K.E.D — CLASSIFIÉ NIVEAU BÊTA</span>
+      </div>
+
+      <div class="example-inner">
+
+        <!-- Infos Joueur -->
+        <div class="ex-section">
+          <div class="ex-section-label">Informations Joueur</div>
+
+          <div class="ex-row">
+            <div class="ex-key">Pseudo Minecraft</div>
+            <div class="ex-val"><strong>ShadowNox</strong></div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Pseudo Discord</div>
+            <div class="ex-val"><strong>shadow_</strong></div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Expérience RP</div>
+            <div class="ex-val">J'ai environ 2 ans d'expérience en roleplay, principalement sur des serveurs semi-réalistes et fantastiques. Je suis à l'aise avec le développement de personnage sur le long terme, les interactions complexes et les situations à fort enjeu. J'ai joué sur des serveurs médiévaux, post-apocalyptiques et sci-fi, et j'apprécie particulièrement les univers qui mélangent cohérence narrative et liberté d'action. Je me considère intermédiaire à avancé selon les contextes.</div>
+          </div>
+        </div>
+
+        <!-- Origine -->
+        <div class="ex-section">
+          <div class="ex-section-label">Origine du Personnage</div>
+
+          <div class="ex-row">
+            <div class="ex-key">Prénom</div>
+            <div class="ex-val"><strong>Elias</strong></div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Âge</div>
+            <div class="ex-val">19 ans</div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Monde d'origine</div>
+            <div class="ex-val">Une mégalopole dystopique gouvernée par des intelligences artificielles centralisées. La ville est divisée en secteurs de productivité. La surveillance est totale, les libertés inexistantes. Toute dissidence est cataloguée et effacée. La technologie est avancée mais concentrée dans les mains des IA — les humains sont des rouages.</div>
+          </div>
+         <div class="ex-row">
+  <div class="ex-key">Histoire</div>
+  <div class="ex-val story">
+    Elias n'a jamais vraiment existé aux yeux du système. Dans les registres fragmentés d'un monde déjà instable, son identité n'était qu'un bruit de fond — une donnée jamais fixée. Né dans une zone franche touchée par les premières manifestations de la Braise, il a grandi dans un environnement où la réalité elle-même manquait de constance. Les rues changeaient subtilement. Les réseaux disparaissaient par intermittence. Certains lieux semblaient exister… sans jamais pouvoir être retrouvés deux fois.<br><br>
+
+    Très tôt, il a appris à naviguer dans l'incertain. À quatorze ans, il devient coursier clandestin — non par conviction, mais par nécessité. Dans un monde où les communications numériques se désagrègent, les messages physiques redeviennent la seule chose fiable. Elias transporte des fragments d'information entre des cellules humaines qui tentent encore de maintenir une continuité fragile dans un réel qui se fissure.<br><br>
+
+    Pendant cinq ans, il perfectionne un art discret : se déplacer sans laisser de trace dans un environnement qui en laisse déjà trop peu. Il apprend à lire les anomalies, à anticiper les zones instables, à reconnaître les endroits où la réalité "accroche" encore suffisamment pour être traversée sans disparaître.<br><br>
+
+    Il n'était pas un combattant.<br>
+    Il était une variable tolérée par un monde qui ne savait plus quoi conserver.<br><br>
+
+    Un soir, dans un sous-niveau du secteur 3, traqué par des contaminés et une patrouille de robots de régulation, l'espace autour de lui se fissure. Une déchirure s'ouvre dans l'air.<br><br>
+
+    Contrairement aux anomalies qu'il connaissait, celle-ci ne vacille pas. Elle vibre avec une régularité étrange. Presque intentionnelle.<br><br>
+
+    Les drones approchent. Le réel se désaccorde.<br><br>
+
+    Il saute.<br><br>
+
+    Lorsqu'il se réveille, il ne reste presque rien.<br>
+    Le Sérum Léthé-9 a fait son travail. Les connexions sont rompues. Les repères dissous. Les souvenirs rendus inexploitables.<br><br>
+
+    Il ne reste qu'un noyau.<br>
+    Un prénom.<br><br>
+
+    Elias.
+  </div>
+</div>
+
+        <!-- Pouvoirs -->
+        <div class="ex-section">
+          <div class="ex-section-label">Capacités & Pouvoirs</div>
+
+          <div class="ex-row">
+            <div class="ex-key">Capacités ?</div>
+            <div class="ex-val"><span class="ex-tag tag-green">Oui</span></div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Description</div>
+            <div class="ex-val">Elias peut <strong>ralentir sa perception du temps</strong> pendant quelques secondes. Son environnement semble se figer autour de lui tandis que son esprit et ses réflexes continuent à fonctionner normalement. Cela lui permet d'analyser une situation ou d'effectuer un mouvement rapide là où les autres ne le voient pas venir. Ce n'est pas de la téléportation, ni de la super-vitesse — il reste vulnérable physiquement pendant cet état.</div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Points forts</div>
+            <div class="ex-val">
+              <span class="ex-tag tag-fog">Réflexes augmentés</span>
+              <span class="ex-tag tag-fog">Esquive et anticipation</span>
+              <span class="ex-tag tag-fog">Analyse rapide en danger</span>
+            </div>
+          </div>
+          <div class="ex-row">
+            <div class="ex-key">Limites</div>
+            <div class="ex-val">
+              <span class="ex-tag tag-red">3–5 sec max par usage</span>
+              <span class="ex-tag tag-red">Épuisement intense après</span>
+              <span class="ex-tag tag-red">Perte de contrôle sous stress extrême</span>
+              <span class="ex-tag tag-red">Saignements de nez fréquents</span>
+              <span class="ex-tag tag-red">Incapable d'utiliser 2 fois de suite</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation -->
+        <div class="ex-section">
+          <div class="ex-section-label">Validation</div>
+          <div class="ex-row">
+            <div class="ex-key">Règlement accepté</div>
+            <div class="ex-val"><span class="ex-tag tag-green">✓ Oui</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  
+</details>
+  </div>
+
+</div>
+
+<!-- ─── BOTTOM CTA ─── -->
+<div class="bottom-cta">
+  <div class="bottom-cta-label">Prêt à intégrer le Labyrinthe ?</div>
+  <div class="bottom-cta-title">Soumettre ma candidature</div>
+  <p class="bottom-cta-sub">Ton dossier sera examiné par le staff dans les 48 à 72 heures. Sois honnête, sois toi-même — c'est ce qu'on recherche.</p>
+  <div class="cta-wrap" style="opacity:1;">
+    <a href="https://forms.gle/N5ytDRUq45kFiunE9" target="_blank" class="cta-btn">
+      Accéder au formulaire
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+    <div class="cta-note">Formulaire Google Forms — Réponse sous 48–72h</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — "PROFILS RECHERCHÉS" (au-dessus des quotas)
+//  ➜ true = affiché | false = masqué
+// ═══════════════════════════════════════════════════════
+const SHOW_RECRUIT_BANNER = true;
+
+const RECRUIT_LABEL = 'Profils recherchés';
+const RECRUIT_HINT  = 'Clique sur un profil pour savoir pourquoi';
+
+// Ajoute / retire / modifie les lignes à volonté.
+//   name : nom du profil (obligatoire)
+//   icon : emoji (optionnel)
+//   note : petite mention, ex. 'urgent' (optionnel)
+//   why  : explication affichée au clic (optionnel — sans "why", le profil n'est pas cliquable)
+const RECRUIT_PROFILES = [
+  {
+    icon: '⚕️', name: 'Médecin', note: 'urgent',
+    why: "Les blessures et les maladies sont fréquentes dans le Labyrinthe, et très peu de joueurs tiennent ce rôle. Résultat : des scènes de soin qui restent en attente. Un médecin donne de la profondeur au roleplay du camp."
+  },
+  {
+    icon: '🔬', name: 'Scientifique',
+    why: "Le côté expérimentations et mystères de W.I.C.K.E.D manque de personnages pour porter l'histoire. Il nous faut des profils capables de faire avancer l'intrigue."
+  },
+  {
+    icon: '🛡️', name: 'Gardien',
+    why: "Le camp a besoin de plus de personnages pour tenir l'organisation et la sécurité au quotidien, afin que les autres puissent jouer sereinement."
+  },
+];
+
+// ─── Rendu (ne pas toucher) ───
+(function () {
+  const el = document.getElementById('recruitBanner');
+  if (!el || !SHOW_RECRUIT_BANNER || !RECRUIT_PROFILES.length) return;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hasWhy = RECRUIT_PROFILES.some(p => p.why);
+  const chev = '<svg class="recruit-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+  el.innerHTML =
+    '<div class="recruit-head">' +
+      '<div class="recruit-label"><span class="recruit-dot"></span>' + esc(RECRUIT_LABEL) + '</div>' +
+      (hasWhy ? '<div class="recruit-hint">' + esc(RECRUIT_HINT) + '</div>' : '') +
+    '</div>' +
+    '<ul class="recruit-list">' +
+    RECRUIT_PROFILES.map((p, i) => {
+      const inner =
+        (p.icon ? '<span class="rc-icon">' + esc(p.icon) + '</span>' : '') +
+        '<span>' + esc(p.name) + '</span>' +
+        (p.note ? '<span class="rc-note">' + esc(p.note) + '</span>' : '');
+      return '<li>' + (p.why
+        ? '<button type="button" class="recruit-chip" data-i="' + i + '" aria-expanded="false" aria-controls="recruitWhy">' + inner + chev + '</button>'
+        : '<span class="recruit-chip">' + inner + '</span>') + '</li>';
+    }).join('') +
+    '</ul>' +
+    '<div class="recruit-why" id="recruitWhy" aria-live="polite"><div class="recruit-why-inner"><div class="recruit-why-text"></div></div></div>';
+  el.hidden = false;
+
+  const panel = el.querySelector('.recruit-why');
+  const text  = el.querySelector('.recruit-why-text');
+  const btns  = el.querySelectorAll('button.recruit-chip');
+  let current = -1;
+
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    const i = +btn.dataset.i;
+    const close = current === i;
+    btns.forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (close) { panel.classList.remove('open'); current = -1; return; }
+    btn.setAttribute('aria-expanded', 'true');
+    text.innerHTML = '<strong>Pourquoi ' + esc(RECRUIT_PROFILES[i].name) + ' ?</strong>' + esc(RECRUIT_PROFILES[i].why);
+    panel.classList.add('open');
+    current = i;
+  }));
+})();
+
+// ═══════════════════════════════════════════════════════
+//  CONFIG — SECTION QUOTAS
+//  true = la section est réduite par défaut | false = dépliée
+//  (le choix du visiteur est mémorisé ensuite dans son navigateur)
+// ═══════════════════════════════════════════════════════
+const QUOTAS_COLLAPSED_BY_DEFAULT = false;
+
+(function () {
+  const body    = document.getElementById('quotaBody');
+  const btn     = document.getElementById('quotaToggle');
+  const summary = document.getElementById('quotaSummary');
+  const table   = document.querySelector('.quota-table');
+  if (!body || !btn || !table) return;
+
+  // Statut par ligne + pastille "Nouveau" + compteurs automatiques
+  const STATUS = [
+    ['open',    'Ouvert'],
+    ['discuss', 'À discuter'],
+    ['closed',  'Fermé']
+  ];
+  const counts = { open: 0, discuss: 0, closed: 0 };
+
+  table.querySelectorAll('tbody tr').forEach(tr => {
+    const badge = tr.querySelector('.status-badge');
+    STATUS.forEach(([key]) => {
+      if (badge && badge.classList.contains('status-' + key)) {
+        tr.classList.add('q-' + key);
+        counts[key]++;
+      }
+    });
+    if (tr.hasAttribute('data-new')) {
+      const first = tr.querySelector('td:first-child');
+      if (first) first.insertAdjacentHTML('beforeend', '<span class="q-new">Nouveau</span>');
+    }
+  });
+
+  if (summary) {
+    summary.innerHTML = '<span class="q-sum-label">En ce moment</span>' +
+      STATUS.filter(([k]) => counts[k] > 0)
+            .map(([k, label]) => '<span class="status-badge status-' + k + '"><b>' + counts[k] + '</b>' + label + '</span>')
+            .join('');
+  }
+
+  // Réduire / déplier
+  const KEY = 'forgottenMazeQuotasCollapsed';
+  let collapsed = QUOTAS_COLLAPSED_BY_DEFAULT;
+  try { const v = localStorage.getItem(KEY); if (v !== null) collapsed = v === '1'; } catch (e) {}
+
+  function apply() {
+    body.classList.toggle('collapsed', collapsed);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.querySelector('.cb-text').textContent = collapsed ? 'Déplier' : 'Réduire';
+  }
+  apply();
+
+  btn.addEventListener('click', () => {
+    collapsed = !collapsed;
+    apply();
+    try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+  });
+})();
+
+// ─── MODE LECTURE FACILE (persistance) ───
+(function () {
+  try {
+    if (localStorage.getItem('forgottenMazeDyslexicMode') === '1') {
+      document.body.classList.add('dyslexic-mode');
+      var btn = document.getElementById('dysToggle');
+      if (btn) btn.classList.add('active');
+    }
+  } catch (e) {}
+})();
+
+function toggleDyslexicMode() {
+  document.body.classList.toggle('dyslexic-mode');
+  const active = document.body.classList.contains('dyslexic-mode');
+  const btn = document.getElementById('dysToggle');
+  if (btn) btn.classList.toggle('active', active);
+  try { localStorage.setItem('forgottenMazeDyslexicMode', active ? '1' : '0'); } catch (e) {}
+}
+
+// ─── PARTICLES ───
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+function mkP() {
+  return {
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.1 + 0.2,
+    vx: (Math.random() - 0.5) * 0.12,
+    vy: -Math.random() * 0.2 - 0.04,
+    life: Math.random(),
+    decay: Math.random() * 0.0015 + 0.0004,
+    type: Math.random() > 0.65 ? 'ember' : 'fog'
+  };
+}
+
+function init(n = 75) { particles = []; for (let i = 0; i < n; i++) { const p = mkP(); p.life = Math.random(); particles.push(p); } }
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (let p of particles) {
+    const a = Math.sin(p.life * Math.PI) * 0.55;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.type === 'ember' ? `rgba(201,124,48,${a})` : `rgba(140,160,200,${a * 0.45})`;
+    ctx.fill();
+    p.x += p.vx; p.y += p.vy; p.life += p.decay;
+    if (p.life >= 1 || p.y < 0) { Object.assign(p, mkP()); p.y = H + 5; p.life = 0; }
+  }
+  requestAnimationFrame(draw);
+}
+
+resize(); init(); draw();
+window.addEventListener('resize', () => { resize(); init(); });
+
+// ─── SCROLL REVEAL ───
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.07 });
+
+document.querySelectorAll('.section').forEach(s => io.observe(s));
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Guide Technique — The Forgotten Maze</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:         #06080e;
+    --bg2:        #090c15;
+    --surface:    #0d1020;
+    --surface2:   #111428;
+    --border:     #1a1f33;
+    --border2:    #232840;
+    --ember:      #c97c30;
+    --ember2:     #e8a84a;
+    --fog:        #8ca0c8;
+    --fog2:       #b0c4e8;
+    --cold:       #3d6080;
+    --green:      #4bc890;
+    --red:        #c84b4b;
+    --purple:     #9b6fd4;
+    --text:       #d8dae8;
+    --text-muted: #9298bc;
+    --text-dim:   #555e82;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .ambient {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 85%, rgba(201,124,48,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 85% 15%, rgba(61,96,128,0.07) 0%, transparent 60%);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 40px 60px;
+    z-index: 1;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(26,31,51,0.2) 80px, rgba(26,31,51,0.2) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(26,31,51,0.12) 80px, rgba(26,31,51,0.12) 81px);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(34px, 6vw, 72px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--text);
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    display: block;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.48em;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    color: var(--fog);
+    margin-top: 8px;
+  }
+
+  .hero-divider {
+    width: 100px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+    margin: 36px auto;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.65s forwards;
+  }
+
+  .hero-intro {
+    max-width: 560px;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    line-height: 2;
+    opacity: 0;
+    animation: riseIn 0.9s ease 0.85s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    opacity: 0;
+    animation: riseIn 0.9s ease 1.1s forwards;
+  }
+
+  .scroll-line {
+    width: 1px; height: 44px;
+    background: linear-gradient(to bottom, var(--ember), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+  @keyframes riseIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,8,14,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 48px;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    flex-shrink: 0;
+    padding: 15px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .nav a:hover { color: var(--fog); }
+  .nav a.active { color: var(--ember); border-bottom-color: var(--ember); }
+
+  /* ─── WRAPPER ─── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 90px 48px;
+  }
+
+  /* ─── CHAPTER ─── */
+  .chapter {
+    margin-bottom: 110px;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .chapter.visible { opacity: 1; transform: translateY(0); }
+
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+
+  .chapter-num {
+    font-family: 'Cinzel', serif;
+    font-size: 64px;
+    font-weight: 400;
+    color: var(--text-dim);
+    line-height: 1;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .chapter-meta { padding-top: 8px; }
+
+  .chapter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 6px;
+  }
+
+  .chapter-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2.5vw, 27px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .chapter-rule {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 44px;
+  }
+
+  .chapter-intro {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 2;
+    margin-bottom: 36px;
+    padding-left: 20px;
+    border-left: 2px solid var(--border2);
+  }
+
+  /* ─── COMMAND CARDS ─── */
+  .cmd-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+
+  .cmd-card:hover { border-color: var(--border2); }
+
+  .cmd-key-wrap {
+    background: var(--surface2);
+    border-right: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 130px;
+  }
+
+  .cmd-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--ember2);
+    white-space: nowrap;
+  }
+
+  .cmd-key.fog   { color: var(--fog2); }
+  .cmd-key.green { color: var(--green); }
+  .cmd-key.purple{ color: var(--purple); }
+  .cmd-key.cold  { color: #7aaad0; }
+
+  .cmd-body {
+    padding: 18px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .cmd-name {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    color: var(--text);
+  }
+
+  .cmd-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .cmd-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 2px;
+    align-self: flex-start;
+  }
+
+  .badge-rp     { background: rgba(201,124,48,0.1);  color: var(--ember);  border: 1px solid rgba(201,124,48,0.25); }
+  .badge-staff  { background: rgba(200,75,75,0.1);   color: var(--red);    border: 1px solid rgba(200,75,75,0.25); }
+  .badge-action { background: rgba(140,160,200,0.08);color: var(--fog);    border: 1px solid rgba(140,160,200,0.2); }
+  .badge-util   { background: rgba(75,200,144,0.08); color: var(--green);  border: 1px solid rgba(75,200,144,0.2); }
+  .badge-voice  { background: rgba(155,111,212,0.1); color: var(--purple); border: 1px solid rgba(155,111,212,0.25); }
+
+  /* ─── ROLE CARDS ─── */
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 26px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+  }
+
+  .role-card.ember::before { background: linear-gradient(90deg, var(--ember), transparent); }
+  .role-card.fog::before   { background: linear-gradient(90deg, var(--fog), transparent); }
+  .role-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .role-card.red::before   { background: linear-gradient(90deg, var(--red), transparent); }
+  .role-card.purple::before{ background: linear-gradient(90deg, var(--purple), transparent); }
+  .role-card.cold::before  { background: linear-gradient(90deg, #7aaad0, transparent); }
+
+  .role-card:hover { border-color: var(--border2); background: var(--surface2); }
+
+  .role-icon { font-size: 26px; margin-bottom: 12px; }
+
+  .role-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .role-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ember);
+    margin-bottom: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .role-card.fog .role-cmd   { color: var(--fog); }
+  .role-card.green .role-cmd { color: var(--green); }
+  .role-card.red .role-cmd   { color: var(--red); }
+  .role-card.purple .role-cmd{ color: var(--purple); }
+  .role-card.cold .role-cmd  { color: #7aaad0; }
+
+  .role-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .role-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 2px;
+  }
+
+  .tag-cosm { background: rgba(140,160,200,0.08); color: var(--fog); border: 1px solid rgba(140,160,200,0.2); }
+  .tag-key  { background: rgba(201,124,48,0.1);  color: var(--ember); border: 1px solid rgba(201,124,48,0.25); }
+  .tag-rp   { background: rgba(75,200,144,0.08); color: var(--green); border: 1px solid rgba(75,200,144,0.2); }
+
+  /* ─── RULE BOX ─── */
+  .rule-box {
+    background: var(--surface);
+    border: 1px solid rgba(201,124,48,0.2);
+    padding: 28px 32px;
+    margin: 32px 0;
+    position: relative;
+  }
+
+  .rule-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--ember), transparent);
+  }
+
+  .rule-box-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 14px;
+  }
+
+  .rule-box p {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.85;
+  }
+
+  .rule-box ul {
+    list-style: none;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .rule-box ul li {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  .rule-box ul li::before {
+    content: '›';
+    position: absolute; left: 0;
+    color: var(--ember);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  /* ─── CONFLICT TABLE ─── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 13px 20px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+
+  td .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--text); }
+  td .winner { color: var(--green); font-weight: 400; }
+  td .lose   { color: var(--red); opacity: 0.5; }
+
+  /* ─── NOTE BOX ─── */
+  .note-box {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(61,96,128,0.08);
+    border: 1px solid rgba(61,96,128,0.2);
+    padding: 20px 24px;
+    margin: 28px 0;
+  }
+
+  .note-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+
+  .note-box p {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .note-box strong { color: var(--fog2); font-style: normal; }
+
+  /* ─── VOICE CARD ─── */
+  .voice-card {
+    background: var(--surface);
+    border: 1px solid rgba(155,111,212,0.25);
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .voice-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--purple), transparent);
+  }
+
+  .voice-key-display {
+    flex-shrink: 0;
+    width: 80px; height: 80px;
+    background: var(--surface2);
+    border: 2px solid rgba(155,111,212,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--purple);
+    border-radius: 4px;
+    box-shadow: 0 0 20px rgba(155,111,212,0.1);
+  }
+
+
+  .voice-title {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .voice-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  /* ─── SEP ─── */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 70px 0;
+  }
+  .sep-line { flex: 1; height: 1px; background: var(--border); }
+  .sep-glyph { font-family: 'Cinzel', serif; font-size: 16px; color: var(--text-dim); }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 52px 48px;
+    text-align: center;
+  }
+
+  .footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    line-height: 2.2;
+  }
+
+  .footer strong { color: var(--ember); font-weight: 400; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ember); }
+
+  @media (max-width: 640px) {
+    .wrapper { padding: 60px 22px; }
+    .nav { padding: 0 16px; }
+    .chapter-num { font-size: 42px; }
+    .roles-grid { grid-template-columns: 1fr; }
+    .cmd-key-wrap { min-width: 90px; padding: 16px; }
+    .cmd-key { font-size: 14px; }
+    .voice-card { flex-direction: column; gap: 20px; }
+    .hero { padding: 70px 24px 50px; }
+    .dys-toggle { bottom: 18px; right: 18px; width: 46px; height: 46px; font-size: 15px; }
+    .dys-toggle-label { bottom: 70px; right: 18px; }
+  }
+
+  /* ─── MODE LECTURE FACILE (TOGGLE) ─── */
+  .dys-toggle {
+    position: fixed; bottom: 28px; right: 28px; z-index: 300;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border2);
+    color: var(--ember); font-family: 'Cinzel', serif; font-size: 17px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    transition: border-color .25s, transform .2s, background .25s;
+  }
+  .dys-toggle:hover { border-color: var(--ember); transform: translateY(-2px); }
+  .dys-toggle.active { background: var(--ember); color: var(--bg); border-color: var(--ember); }
+  .dys-toggle-label {
+    position: fixed; bottom: 86px; right: 24px; z-index: 300;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em;
+    color: var(--text-dim); background: rgba(6,8,14,.9); padding: 5px 11px; border: 1px solid var(--border);
+    opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap;
+  }
+  .dys-toggle:hover + .dys-toggle-label { opacity: 1; }
+
+  body.dyslexic-mode {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    font-size: 19px !important; line-height: 2 !important;
+    letter-spacing: .02em !important; word-spacing: .08em !important;
+  }
+  body.dyslexic-mode * {
+    font-family: Verdana, Arial, "Segoe UI", sans-serif !important;
+    letter-spacing: .02em !important; line-height: 1.9 !important;
+  }
+  body.dyslexic-mode .hero-title, body.dyslexic-mode .chapter-title, body.dyslexic-mode .chapter-num,
+  body.dyslexic-mode .role-name, body.dyslexic-mode .cmd-name, body.dyslexic-mode .voice-title {
+    font-family: Verdana, Arial, sans-serif !important; font-weight: 700 !important;
+  }
+  body.dyslexic-mode .chapter-intro, body.dyslexic-mode .cmd-desc, body.dyslexic-mode .role-desc,
+  body.dyslexic-mode .rule-box p, body.dyslexic-mode .note-box p, body.dyslexic-mode .voice-desc,
+  body.dyslexic-mode .hero-intro {
+    font-style: normal !important; font-size: 1.05em !important;
+  }
+</style>
+<link rel="stylesheet" href="assets/menu.css">
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="ambient"></div>
+
+<button class="dys-toggle" id="dysToggle" onclick="toggleDyslexicMode()" aria-label="Activer le mode lecture facile" title="Mode lecture facile">Aa</button>
+<div class="dys-toggle-label">Lecture facile</div>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-eyebrow">Manuel d'Utilisation — The Forgotten Maze</div>
+  <h1 class="hero-title">
+    Guide Technique
+    <em>Commandes, rôles & méchaniques</em>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-intro">
+    Tout ce qu'il faut savoir pour jouer correctement sur le serveur — commandes disponibles, système de rôles et configuration vocale.
+  </p>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    DESCENDRE
+  </div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" id="main-nav">
+  <a href="#commandes" class="active">Commandes</a>
+  <a href="#roles">Rôles & Métiers</a>
+  <a href="#priorite">Priorité des Rôles</a>
+  <a href="#voix">Chat Vocal</a>
+</nav>
+
+<div class="wrapper">
+
+  <!-- ══════════════════ COMMANDES ══ -->
+  <div class="chapter" id="commandes">
+    <div class="chapter-header">
+      <div class="chapter-num">I</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Référence</div>
+        <div class="chapter-title">Commandes Disponibles</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Ces commandes sont accessibles à tous les joueurs en jeu. Certaines ont une utilité purement RP, d'autres sont des outils de communication ou d'assistance. Apprenez à les utiliser correctement pour enrichir votre expérience.</p>
+
+    <div class="cmd-list">
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key">*</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Action RP</div>
+          <div class="cmd-desc">Préfixe permettant de réaliser une <em>action</em> visible par les joueurs proches. S'utilise pour décrire ce que fait physiquement votre personnage dans le monde.</div>
+          <span class="cmd-badge badge-rp">Roleplay</span>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key fog">$</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Chuchotement</div>
+          <div class="cmd-desc">Préfixe permettant de <em>chuchoter</em> — votre texte n'est visible que par les joueurs très proches. Idéal pour les échanges discrets et les secrets RP.</div>
+          <span class="cmd-badge badge-rp">Roleplay</span>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key" style="color:var(--red)">/helpstaff</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Demande au Staff</div>
+          <div class="cmd-desc">Permet de contacter directement l'équipe de modération depuis le jeu. À utiliser en cas de bug, de problème technique ou de comportement abusif nécessitant une intervention. <strong>Ne pas abuser de cette commande.</strong></div>
+          <span class="cmd-badge badge-staff">Staff uniquement</span>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key green">/roll</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Lancer de Dés</div>
+          <div class="cmd-desc">Effectue un lancer de dés aléatoire. Utile pour résoudre des situations RP incertaines, des confrontations équilibrées ou tout événement laissé au hasard dans le cadre du jeu.</div>
+          <span class="cmd-badge badge-action">Mécanique RP</span>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key purple">/creatures</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Vos Créatures</div>
+          <div class="cmd-desc">Affiche la liste des créatures que vous possédez. Ces entités, issues de l'instabilité du Labyrinthe, peuvent être liées à votre personnage selon votre progression RP.</div>
+          <span class="cmd-badge badge-util">Inventaire</span>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-key-wrap">
+          <div class="cmd-key cold">/send</div>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-name">Message RP</div>
+          <div class="cmd-desc">Avec un <em>livre signé</em> en main, permet d'envoyer un message écrit à un autre joueur de manière entièrement RP. Le livre est le support — soignez votre écriture.</div>
+          <span class="cmd-badge badge-rp">Roleplay</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ RÔLES ══ -->
+  <div class="chapter" id="roles">
+    <div class="chapter-header">
+      <div class="chapter-num">II</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Progression</div>
+        <div class="chapter-title">Rôles & Métiers</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">À votre arrivée dans le bloc des Blocards, vous n'avez aucun rôle. Au fil du RP, des métiers s'ouvrent et se négocient collectivement. C'est à vous de vous organiser, de choisir, de convaincre — ou d'imposer.</p>
+
+    <div class="roles-grid">
+
+      <div class="role-card ember">
+        <div class="role-icon">👁️</div>
+        <div class="role-name">Gardien</div>
+        <div class="role-cmd">/annoncegardien</div>
+        <div class="role-desc">Surveille les entrées et sorties du labyrinthe. Contrôle les allées et venues des joueurs entre le bloc et les couloirs. Un rôle d'information et de contrôle stratégique.</div>
+        <span class="role-tag tag-key">Stratégique</span>
+      </div>
+
+      <div class="role-card fog">
+        <div class="role-icon">🩺</div>
+        <div class="role-name">Médecin</div>
+        <div class="role-cmd">/annoncemédecin</div>
+        <div class="role-desc">Peut diagnostiquer blessures et maladies via <strong>Sneak + Clic droit</strong> sur un joueur, ou via <code style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--fog2)">/diagnostic</code>. Indispensable à la survie collective.</div>
+        <span class="role-tag tag-key">Essentiel</span>
+      </div>
+
+      <div class="role-card green">
+        <div class="role-icon">🏃</div>
+        <div class="role-name">Runner</div>
+        <div class="role-cmd">/annoncerunner</div>
+        <div class="role-desc">Se déplace légèrement plus vite que les autres joueurs. Seul rôle habilité à pénétrer le labyrinthe en permanence. Explorateur de première ligne, en première ligne face au danger.</div>
+        <span class="role-tag tag-key">Terrain</span>
+      </div>
+
+      <div class="role-card cold">
+        <div class="role-icon">🥩</div>
+        <div class="role-name">Boucher</div>
+        <div class="role-cmd">/annonceboucher</div>
+        <div class="role-desc">Rôle de soutien à la production du bloc. Offre de petits bonus liés à la gestion des ressources alimentaires. Plus cosmétique que stratégique, mais utile à la communauté.</div>
+        <span class="role-tag tag-cosm">Cosmétique</span>
+      </div>
+
+      <div class="role-card cold">
+        <div class="role-icon">🌾</div>
+        <div class="role-name">Fermier</div>
+        <div class="role-cmd">/annoncefermier</div>
+        <div class="role-desc">Booste la production agricole du bloc. Comme le Boucher, un rôle de confort qui facilite la vie collective sans impact direct sur les événements RP majeurs.</div>
+        <span class="role-tag tag-cosm">Cosmétique</span>
+      </div>
+
+      <div class="role-card red">
+        <div class="role-icon">👑</div>
+        <div class="role-name">Chef</div>
+        <div class="role-cmd">/annoncechef</div>
+        <div class="role-desc">Dirige le bloc. Seul à pouvoir émettre une <strong>annonce globale</strong> visible de tous les joueurs. Rôle de leadership — son autorité dépend entièrement de la dynamique RP collective.</div>
+        <span class="role-tag tag-key">Leadership</span>
+      </div>
+
+    </div>
+
+    <div class="note-box">
+      <div class="note-icon">🔧</div>
+      <p>D'autres métiers existent sans être directement intégrés au code — comme le <strong>Forgeron</strong> (module forge). Ces rôles sont entièrement définis par le RP : c'est à vous de décider collectivement qui occupe quoi, comment, et pourquoi. Le code vous donne des outils. Le RP leur donne du sens.</p>
+    </div>
+
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ PRIORITÉ ══ -->
+  <div class="chapter" id="priorite">
+    <div class="chapter-header">
+      <div class="chapter-num">III</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Règle Importante</div>
+        <div class="chapter-title">Un Rôle par Joueur — Priorité en cas de Conflit</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Chaque joueur ne peut détenir qu'un seul rôle actif à la fois. Si un joueur cumule deux métiers, seul le rôle de plus haute priorité est retenu. C'est à vous de vous organiser en RP pour éviter les conflits.</p>
+
+    <div class="rule-box">
+      <div class="rule-box-label">// Règle de priorité</div>
+      <p>En cas de cumul de deux métiers, la priorité suit cet ordre :</p>
+      <ul>
+        <li>Le rôle le plus stratégique ou à responsabilité prend le dessus</li>
+        <li>Un rôle "cosmétique" (Boucher, Fermier) cède toujours face à un rôle actif</li>
+        <li>Organisez-vous en RP avant d'attribuer les rôles pour éviter les pertes</li>
+      </ul>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Combinaison</th>
+            <th>Rôle retenu</th>
+            <th>Rôle perdu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="mono">Gardien + Boucher</span></td>
+            <td><span class="winner">Gardien</span></td>
+            <td><span class="lose">Boucher</span></td>
+          </tr>
+          <tr>
+            <td><span class="mono">Médecin + Runner</span></td>
+            <td><span class="winner">Médecin</span></td>
+            <td><span class="lose">Runner</span></td>
+          </tr>
+          <tr>
+            <td><span class="mono">Runner + Fermier</span></td>
+            <td><span class="winner">Runner</span></td>
+            <td><span class="lose">Fermier</span></td>
+          </tr>
+          <tr>
+            <td><span class="mono">Chef + n'importe lequel</span></td>
+            <td><span class="winner">Chef</span></td>
+            <td><span class="lose">Autre rôle</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box">
+      <div class="note-icon">💡</div>
+      <p>Ces exemples illustrent la logique générale. En cas de doute sur la priorité d'un rôle dans votre situation, <strong>ouvrez un ticket</strong> ou utilisez <strong>/helpstaff</strong> en jeu pour obtenir une clarification du staff.</p>
+    </div>
+
+  </div>
+
+  <div class="sep"><div class="sep-line"></div><div class="sep-glyph">✦</div><div class="sep-line"></div></div>
+
+  <!-- ══════════════════ VOIX ══ -->
+  <div class="chapter" id="voix">
+    <div class="chapter-header">
+      <div class="chapter-num">IV</div>
+      <div class="chapter-meta">
+        <div class="chapter-label">Configuration</div>
+        <div class="chapter-title">Chat Vocal de Proximité</div>
+      </div>
+    </div>
+    <div class="chapter-rule"></div>
+
+    <p class="chapter-intro">Le serveur utilise un système de chat vocal de proximité. Votre voix n'est audible que par les joueurs proches de vous — ce qui renforce considérablement l'immersion RP.</p>
+
+    <div class="voice-card">
+      <div class="voice-key-display">V</div>
+      <div class="voice-body">
+        <div class="voice-title">Touche d'activation vocale</div>
+        <div class="voice-desc">
+          La touche <strong style="color:var(--purple);font-family:'JetBrains Mono',monospace">V</strong> active le push-to-talk par défaut. Maintenez-la enfoncée pour parler. Vérifiez vos keybinds dans les paramètres du mod vocal pour modifier cette touche selon vos préférences.
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box" style="margin-top:24px;">
+      <div class="note-icon">⚙️</div>
+      <p>Pensez à <strong>configurer votre périphérique audio</strong> et vos touches avant votre première connexion. Un mauvais réglage peut nuire à l'immersion de toute la session. Accédez aux paramètres depuis le menu Options → Mods → Voice Chat.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  <p>
+    <strong>The Forgotten Maze</strong> — Guide Technique Officiel<br>
+    Ce document est susceptible d'évoluer avec les mises à jour du serveur.<br>
+    Toute modification fera l'objet d'une annonce.
+  </p>
+</div>
+
+<script>
+  // ─── MODE LECTURE FACILE (persistance) ───
+  (function () {
+    try {
+      if (localStorage.getItem('forgottenMazeDyslexicMode') === '1') {
+        document.body.classList.add('dyslexic-mode');
+        var btn = document.getElementById('dysToggle');
+        if (btn) btn.classList.add('active');
+      }
+    } catch (e) {}
+  })();
+
+  function toggleDyslexicMode() {
+    document.body.classList.toggle('dyslexic-mode');
+    const active = document.body.classList.contains('dyslexic-mode');
+    const btn = document.getElementById('dysToggle');
+    if (btn) btn.classList.toggle('active', active);
+    try { localStorage.setItem('forgottenMazeDyslexicMode', active ? '1' : '0'); } catch (e) {}
+  }
+
+  // ─── NAV ───
+  const sections = document.querySelectorAll('.chapter[id]');
+  const navLinks  = document.querySelectorAll('.nav a');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const l = document.querySelector(`.nav a[href="#${e.target.id}"]`);
+        if (l) l.classList.add('active');
+      }
+    });
+  }, { threshold: 0.25 });
+
+  sections.forEach(s => io.observe(s));
+
+  navLinks.forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // ─── SCROLL REVEAL ───
+  const revealIO = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.06 });
+
+  document.querySelectorAll('.chapter').forEach(c => revealIO.observe(c));
+
+  // ─── PARTICLES ───
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+  function mkP() {
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.1 + 0.2,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: -Math.random() * 0.18 - 0.04,
+      life: Math.random(),
+      decay: Math.random() * 0.0014 + 0.0004,
+      type: Math.random() > 0.65 ? 'ember' : 'fog'
+    };
+  }
+
+  function init(n = 75) { pts = []; for (let i = 0; i < n; i++) { const p = mkP(); p.life = Math.random(); pts.push(p); } }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let p of pts) {
+      const a = Math.sin(p.life * Math.PI) * 0.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.type === 'ember' ? `rgba(201,124,48,${a})` : `rgba(140,160,200,${a * 0.4})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy; p.life += p.decay;
+      if (p.life >= 1 || p.y < 0) { Object.assign(p, mkP()); p.y = H + 5; p.life = 0; }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize(); init(); draw();
+  window.addEventListener('resize', () => { resize(); init(); });
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>
