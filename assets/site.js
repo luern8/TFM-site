@@ -35,3 +35,7 @@ const DISCORD_TICKET = '';
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
   };
 })();
+
+// Ferme le menu avec Échap ou un clic à côté
+addEventListener('click', e => { const m = document.querySelector('.tfm-menu'); if (m && !m.contains(e.target)) m.open = false; });
+addEventListener('keydown', e => { const m = document.querySelector('.tfm-menu'); if (m && e.key === 'Escape') m.open = false; });

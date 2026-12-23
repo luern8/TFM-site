@@ -1,15 +1,21 @@
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:#06080e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%2394aed4' stroke-opacity='.08' stroke-width='2'%3E%3Cpath d='M0 1H60V20H20V60H40V40H80M60 80V60H80M1 20V80H20'/%3E%3C/svg%3E");color:#eceef8;font:19px/1.7 'Cormorant Garamond',serif;text-align:center}
-main{max-width:860px;margin:auto;padding:56px 22px 100px}
-.logo{width:min(230px,60%);filter:drop-shadow(0 0 30px rgba(201,124,48,.4))}
-h1{font:400 clamp(32px,7vw,64px)/1.15 Cinzel,serif;letter-spacing:.06em;margin-top:18px}
-.tag{color:#e8a84a;font-style:italic;font-size:24px;margin:8px 0 48px}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
-.card{display:block;padding:30px 24px;background:rgba(13,16,32,.94);border:1px solid #232840;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
-a.card:hover,a.card:focus-visible{border-color:#e8a84a;transform:translateY(-4px)}
-.ico{font-size:32px}.card h2{font:600 20px Cinzel,serif;margin:8px 0}.card p{color:#9298bc}
-.closed{opacity:.5}
-footer{margin-top:56px;color:#858db3;font-size:16px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
-.dys{position:fixed;right:16px;bottom:16px;padding:10px 16px;background:#0d1020;color:#e8a84a;border:1px solid #c97c30;cursor:pointer}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 260px,#2a1b14 0,#0d1120 38%,#05060b 75%) #05060b;color:#eceef8;font:19px/1.6 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.fog{position:fixed;inset:35% -50% -10%;pointer-events:none;background:radial-gradient(ellipse 30% 40% at 30% 70%,rgba(148,174,212,.13),transparent 70%),radial-gradient(ellipse 35% 35% at 72% 80%,rgba(148,174,212,.1),transparent 70%);animation:fog 26s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translateX(16%)}}
+main{position:relative;max-width:860px;margin:auto;padding:40px 22px 100px}
+header{min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.logo{width:min(200px,50%);filter:drop-shadow(0 0 34px rgba(232,140,50,.6))}
+h1{font:600 clamp(34px,8vw,76px)/1.08 Cinzel,Georgia,serif;letter-spacing:.05em;margin-top:14px;background:linear-gradient(#fff 35%,#e8a84a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px #000)}
+.tag{color:#e8a84a;font-style:italic;font-size:26px;margin-top:10px;text-shadow:0 2px 8px #000}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px;text-align:left}
+.card{display:grid;grid-template-columns:62px 1fr;gap:0 16px;align-items:center;padding:24px;background:linear-gradient(135deg,rgba(24,28,48,.92),rgba(9,11,20,.92));border:1px solid #2c3354;color:inherit;text-decoration:none;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);transition:transform .2s,background .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px);background:linear-gradient(135deg,#3a2616,#111425);border-color:#e8a84a}
+.ico{grid-row:span 2;font-size:30px;width:62px;height:62px;border-radius:50%;border:1px solid #c97c30;display:grid;place-items:center;box-shadow:inset 0 0 18px rgba(201,124,48,.35)}
+.card h2{font:600 20px Cinzel,Georgia,serif}.card p{color:#aab0d2;line-height:1.4}
+.closed{opacity:.45}
+footer{margin-top:52px;color:#858db3;font-size:16px}
+.dys{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:#0d1020;color:#e8a84a;border:1px solid #c97c30;cursor:pointer}
 body.dys-on,body.dys-on *{font-family:Verdana,Arial,sans-serif!important;font-style:normal!important}
+@media(max-width:600px){header{min-height:360px}}
+@media(prefers-reduced-motion:reduce){.fog{animation:none}.card{transition:none}}
