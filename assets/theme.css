@@ -1,8 +1,16 @@
-/* Fond et barre communs à toutes les pages */
-html{background:#07090f;scroll-padding-top:120px}
-html body{background:radial-gradient(ellipse 80% 520px at 50% 0,rgba(201,124,48,.14),transparent 100%),linear-gradient(#0d1120,#07090f 900px) #07090f!important;padding-top:56px!important}
+/* ═══ Thème commun à toutes les pages ═══ */
+html{background:radial-gradient(ellipse 90% 70% at 50% 0,#2b1b14,transparent 70%),linear-gradient(#10162a,#07090f) fixed #07090f!important;scroll-padding-top:120px}
+html body{background:transparent!important;padding-top:58px!important}
 #particles,.ambient,.grid-bg,.hero::before,.stamp{display:none!important}
-.hero{background:transparent!important}
+.hero{background:transparent!important;border-color:transparent!important}
+#tfm-fond{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #tfm-bar{position:fixed;top:0;left:0;right:0;z-index:2000}
-body .nav,body .toc{top:56px!important}
-body .nav-sidebar{top:56px!important}
+body .nav,body .toc,body .nav-sidebar{top:58px!important}
+body .nav,body .toc{background:rgba(8,10,18,.95)!important}
+/* titres des pages */
+body .hero-title{text-shadow:0 0 34px rgba(232,140,50,.35),0 4px 14px #000}
+body .hero-intro,body .hero-desc{color:#c2c8e4}
+/* encadrés et boutons */
+body .field,body .example-wrap,body .fields-grid{background-color:rgba(14,17,32,.88)}
+body .cta-btn{border-radius:4px;box-shadow:0 8px 28px rgba(201,124,48,.25)}
+::selection{background:#c97c30;color:#07090f}

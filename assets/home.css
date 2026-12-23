@@ -20,3 +20,13 @@ textarea{min-height:110px}
 .send{font:600 16px Cinzel,Georgia,serif;padding:14px;background:#c97c30;border:0;cursor:pointer}
 .send:disabled{opacity:.5;cursor:default}
 .hp{position:absolute;left:-9999px}
+
+/* ═══ Habillage ═══ */
+.logo{width:190px;filter:drop-shadow(0 0 30px rgba(232,120,50,.55))}
+h1{text-shadow:0 0 34px rgba(232,140,50,.4),0 4px 14px #000}
+.card{background:linear-gradient(135deg,rgba(28,32,56,.92),rgba(11,13,24,.92));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .2s,border-color .2s,box-shadow .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);background:linear-gradient(135deg,#35231a,#12152a);box-shadow:0 14px 36px rgba(201,124,48,.22)}
+form{padding:28px;background:rgba(12,15,28,.92);border:1px solid #2c3354;border-radius:10px}
+input:focus,textarea:focus{outline:2px solid #c97c30;border-color:transparent}
+.send{border-radius:6px;color:#0a0b0f}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}

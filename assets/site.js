@@ -28,3 +28,43 @@ const PAGES = [ // open:false = « Indisponible »
     btn.onclick = () => { const on = document.body.classList.toggle('dys-on'); try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { } };
   }
 })();
+
+// ═══ FOND : labyrinthe circulaire, brume et braises ═══
+(function () {
+  const c = document.createElement('canvas'); c.id = 'tfm-fond'; c.setAttribute('aria-hidden', 'true');
+  document.body.prepend(c);
+  const x = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H;
+  // générateur fixe : le labyrinthe est le même sur chaque page
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const rings = Array.from({ length: 9 }, (_, i) => {
+    const n = 3 + i, step = Math.PI * 2 / n;
+    return { r: 120 + i * 68,
+      arcs: Array.from({ length: n }, (_, k) => [k * step + rnd() * .2, step * (.55 + rnd() * .3)]),
+      spokes: Array.from({ length: n }, () => rnd() * Math.PI * 2) };
+  });
+  const embers = Array.from({ length: 65 }, () => ({ x: rnd(), y: rnd(), r: rnd() * 1.7 + .5, v: rnd() * .00005 + .00002 }));
+  function draw(t) {
+    x.clearRect(0, 0, W, H);
+    rings.forEach((g, i) => {
+      x.save(); x.translate(W / 2, H * .42); x.rotate(t * .000012 * (i % 2 ? -1 : 1));
+      x.lineWidth = 6; x.lineCap = 'round'; x.strokeStyle = 'rgba(148,174,212,' + (.15 - i * .01) + ')';
+      g.arcs.forEach(([a, l]) => { x.beginPath(); x.arc(0, 0, g.r, a, a + l); x.stroke(); });
+      g.spokes.forEach(a => { x.beginPath(); x.moveTo(Math.cos(a) * g.r, Math.sin(a) * g.r); x.lineTo(Math.cos(a) * (g.r + 68), Math.sin(a) * (g.r + 68)); x.stroke(); });
+      x.restore();
+    });
+    [.2, .75].forEach((p, i) => {
+      const fx = W * p + Math.sin(t / 9000 + i * 3) * W * .12, fog = x.createRadialGradient(fx, H, 0, fx, H, W * .4);
+      fog.addColorStop(0, 'rgba(148,174,212,.13)'); fog.addColorStop(1, 'rgba(148,174,212,0)');
+      x.fillStyle = fog; x.fillRect(0, 0, W, H);
+    });
+    embers.forEach(p => {
+      const y = (((p.y - t * p.v) % 1) + 1) % 1;
+      x.beginPath(); x.arc(p.x * W + Math.sin(t / 1400 + p.y * 9) * 14, y * H, p.r, 0, 7);
+      x.fillStyle = 'rgba(240,150,60,' + (.1 + y * .6) + ')'; x.fill();
+    });
+    if (!calm) requestAnimationFrame(draw);
+  }
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; if (calm) draw(0); };
+  addEventListener('resize', size); size(); if (!calm) requestAnimationFrame(draw);
+})();
