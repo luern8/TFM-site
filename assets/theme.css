@@ -1,0 +1,8 @@
+/* Fond et barre communs à toutes les pages */
+html{background:#07090f;scroll-padding-top:120px}
+html body{background:radial-gradient(ellipse 80% 520px at 50% 0,rgba(201,124,48,.14),transparent 100%),linear-gradient(#0d1120,#07090f 900px) #07090f!important;padding-top:56px!important}
+#particles,.ambient,.grid-bg,.hero::before,.stamp{display:none!important}
+.hero{background:transparent!important}
+#tfm-bar{position:fixed;top:0;left:0;right:0;z-index:2000}
+body .nav,body .toc{top:56px!important}
+body .nav-sidebar{top:56px!important}

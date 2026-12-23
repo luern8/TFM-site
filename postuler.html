@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Forgotten Maze</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<main>
+<h1>Candidature</h1>
+<p>Lis le <a href="candidature.html" style="color:#e8a84a">guide</a> avant de remplir ton dossier.</p>
+<form id="f">
+<label>Pseudo Minecraft<input name="pseudo" maxlength="100" required></label>
+<label>Pseudo Discord<input name="discord" maxlength="100" required></label>
+<label>Expérience roleplay<textarea name="experience" maxlength="6000" required></textarea></label>
+<label>Prénom du personnage<input name="prenom" maxlength="100" required></label>
+<label>Âge approximatif<input name="age" maxlength="100" required></label>
+<label>Dimension / monde d’origine<textarea name="monde" maxlength="6000" required></textarea></label>
+<label>Histoire du personnage (texte ou lien)<textarea name="histoire" maxlength="6000" required></textarea></label>
+<label>Capacités (écris « Non » s’il n’en a pas)<textarea name="capacites" maxlength="6000" required></textarea></label>
+<label>Points forts<textarea name="forts" maxlength="6000"></textarea></label>
+<label>Limites et faiblesses<textarea name="limites" maxlength="6000"></textarea></label>
+<label><span><input type="checkbox" name="reglement" value="Oui" required style="width:auto"> J’ai lu et j’accepte le <a href="reglement.html" style="color:#e8a84a">règlement</a></span></label>
+<input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="send">Envoyer ma candidature</button>
+<p id="msg" role="status"></p>
+</form>
+</main>
+<button class="dys" type="button" aria-label="Mode lecture facile">Aa</button>
+<script src="assets/site.js"></script>
+<script>
+const f=document.getElementById('f'),msg=document.getElementById('msg'),b=f.querySelector('.send');
+if(!ENDPOINT){b.disabled=true;msg.innerHTML='Envoi pas encore activé : utilise le <a style="color:#e8a84a" href="https://forms.gle/N5ytDRUq45kFiunE9">formulaire Google</a>.';}
+f.onsubmit=async e=>{e.preventDefault();b.disabled=true;msg.textContent='Envoi…';
+try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(f)))});if(!r.ok)throw 0;f.reset();msg.textContent='Candidature envoyée.';}
+catch(x){msg.textContent='L’envoi a échoué. Tes réponses sont toujours là, réessaie dans un instant.';b.disabled=false;}};
+</script>
+</body>
+</html>
