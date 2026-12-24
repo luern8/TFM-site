@@ -1,11 +1,12 @@
 // ═══ RÉGLAGES ═══
 const ENDPOINT = 'https://candidtfm.contactteamsmic.workers.dev';        // adresse de ton Worker Cloudflare (voir worker/worker.js)
 const DISCORD_TICKET = '';  // lien du salon de tickets (facultatif)
+const DISCORD_INVITE = 'https://discord.gg/eUe9XMxUJV';  // lien d’invitation https://discord.gg/… : le bouton apparaît quand il est rempli
 const PAGES = [ // open:false = « Indisponible »
   { file: 'lore.html', title: 'Lore', desc: 'La Braise, W.I.C.K.E.D, le Labyrinthe, l’Outreterre.', open: true, d: 'M4 5h6a2 2 0 0 1 2 2v13a3 3 0 0 0-3-2H4zM20 5h-6a2 2 0 0 0-2 2v13a3 3 0 0 1 3-2h5z' },
   { file: 'reglement.html', title: 'Règlement', desc: 'Discord, roleplay, contenu RP, créateurs.', open: true, d: 'M12 3v18M5 21h14M5 6h14M5 6l-3 7h6zM19 6l-3 7h6z' },
   { file: 'guide.html', title: 'Guide technique', desc: 'Commandes, rôles, métiers, chat vocal.', open: true, d: 'M4 17l6-5-6-5M12 19h8' },
-  { file: 'candidature.html', title: 'Candidature', desc: 'Tout pour rejoindre le Labyrinthe.', open: true, d: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7' },
+  { file: 'candidature.html', title: 'Candidature', desc: 'Tout pour rejoindre le Labyrinthe.', open: false, d: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7' },
 ];
 (function () {
   const here = location.pathname.split('/').pop() || 'index.html';
@@ -39,9 +40,11 @@ const PAGES = [ // open:false = « Indisponible »
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const rings = Array.from({ length: 9 }, (_, i) => {
     const n = 3 + i, step = Math.PI * 2 / n;
-    return { r: 120 + i * 68,
+    return {
+      r: 120 + i * 68,
       arcs: Array.from({ length: n }, (_, k) => [k * step + rnd() * .2, step * (.55 + rnd() * .3)]),
-      spokes: Array.from({ length: n }, () => rnd() * Math.PI * 2) };
+      spokes: Array.from({ length: n }, () => rnd() * Math.PI * 2)
+    };
   });
   const embers = Array.from({ length: 65 }, () => ({ x: rnd(), y: rnd(), r: rnd() * 1.7 + .5, v: rnd() * .00005 + .00002 }));
   function draw(t) {
@@ -67,4 +70,19 @@ const PAGES = [ // open:false = « Indisponible »
   }
   const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; if (calm) draw(0); };
   addEventListener('resize', size); size(); if (!calm) requestAnimationFrame(draw);
+})();
+
+// ═══ Bouton « Rejoindre le Discord » + note du formulaire ═══
+(function () {
+  if (ENDPOINT) document.querySelectorAll('.cta-note').forEach(n => { n.textContent = 'Formulaire sur le site — Réponse sous 48–72h'; });
+  if (!DISCORD_INVITE) return;
+  const make = css => {
+    const l = document.createElement('a');
+    l.href = DISCORD_INVITE; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Rejoindre le Discord';
+    l.style.cssText = 'background:#5865f2;color:#fff;text-decoration:none;border-radius:6px;font:600 14px Cinzel,Georgia,serif;white-space:nowrap;' + css;
+    return l;
+  };
+  document.getElementById('tfm-bar').shadowRoot.querySelector('nav').appendChild(make('padding:8px 14px;margin-left:8px;border:0'));
+  const cards = document.getElementById('cards');
+  if (cards) cards.after(make('display:inline-block;padding:14px 28px;margin-top:24px'));
 })();
