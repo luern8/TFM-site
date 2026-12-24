@@ -1,12 +1,13 @@
 // ═══ RÉGLAGES ═══
 const ENDPOINT = 'https://candidtfm.contactteamsmic.workers.dev';        // adresse de ton Worker Cloudflare (voir worker/worker.js)
 const DISCORD_TICKET = '';  // lien du salon de tickets (facultatif)
-const DISCORD_INVITE = 'https://discord.gg/eUe9XMxUJV';  // lien d’invitation https://discord.gg/… : le bouton apparaît quand il est rempli
+const DISCORD_INVITE = '';  // lien d’invitation https://discord.gg/… : le bouton apparaît quand il est rempli
 const PAGES = [ // open:false = « Indisponible »
   { file: 'lore.html', title: 'Lore', desc: 'La Braise, W.I.C.K.E.D, le Labyrinthe, l’Outreterre.', open: true, d: 'M4 5h6a2 2 0 0 1 2 2v13a3 3 0 0 0-3-2H4zM20 5h-6a2 2 0 0 0-2 2v13a3 3 0 0 1 3-2h5z' },
   { file: 'reglement.html', title: 'Règlement', desc: 'Discord, roleplay, contenu RP, créateurs.', open: true, d: 'M12 3v18M5 21h14M5 6h14M5 6l-3 7h6zM19 6l-3 7h6z' },
   { file: 'guide.html', title: 'Guide technique', desc: 'Commandes, rôles, métiers, chat vocal.', open: true, d: 'M4 17l6-5-6-5M12 19h8' },
-  { file: 'candidature.html', title: 'Candidature', desc: 'Tout pour rejoindre le Labyrinthe.', open: false, d: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7' },
+  { file: 'medecin.html', title: 'Médecin', desc: 'Diagnostic, soins et matériel.', open: true, d: 'M12 4v16M4 12h16' },
+  { file: 'candidature.html', title: 'Candidature', desc: 'Tout pour rejoindre le Labyrinthe.', open: true, d: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7' },
 ];
 (function () {
   const here = location.pathname.split('/').pop() || 'index.html';
@@ -40,11 +41,9 @@ const PAGES = [ // open:false = « Indisponible »
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const rings = Array.from({ length: 9 }, (_, i) => {
     const n = 3 + i, step = Math.PI * 2 / n;
-    return {
-      r: 120 + i * 68,
+    return { r: 120 + i * 68,
       arcs: Array.from({ length: n }, (_, k) => [k * step + rnd() * .2, step * (.55 + rnd() * .3)]),
-      spokes: Array.from({ length: n }, () => rnd() * Math.PI * 2)
-    };
+      spokes: Array.from({ length: n }, () => rnd() * Math.PI * 2) };
   });
   const embers = Array.from({ length: 65 }, () => ({ x: rnd(), y: rnd(), r: rnd() * 1.7 + .5, v: rnd() * .00005 + .00002 }));
   function draw(t) {
@@ -85,4 +84,13 @@ const PAGES = [ // open:false = « Indisponible »
   document.getElementById('tfm-bar').shadowRoot.querySelector('nav').appendChild(make('padding:8px 14px;margin-left:8px;border:0'));
   const cards = document.getElementById('cards');
   if (cards) cards.after(make('display:inline-block;padding:14px 28px;margin-top:24px'));
+})();
+
+// ═══ Brouillon du formulaire de candidature (gardé dans ce navigateur) ═══
+(function () {
+  const f = document.getElementById('f'), KEY = 'tfmBrouillon';
+  if (!f) return;
+  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const n in d) { const el = f.elements[n]; if (el && el.type !== 'checkbox' && n !== 'site') el.value = d[n]; } } catch (e) {}
+  f.addEventListener('input', () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch (e) {} });
+  f.addEventListener('reset', () => { try { localStorage.removeItem(KEY); } catch (e) {} });
 })();

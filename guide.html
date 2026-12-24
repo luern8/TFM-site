@@ -755,7 +755,7 @@
         <div class="cmd-body">
           <div class="cmd-name">Demande au Staff</div>
           <div class="cmd-desc">Permet de contacter directement l'équipe de modération depuis le jeu. À utiliser en cas de bug, de problème technique ou de comportement abusif nécessitant une intervention. <strong>Ne pas abuser de cette commande.</strong></div>
-          <span class="cmd-badge badge-staff">Staff uniquement</span>
+          <span class="cmd-badge badge-staff">Assistance</span>
         </div>
       </div>
 
@@ -765,32 +765,22 @@
         </div>
         <div class="cmd-body">
           <div class="cmd-name">Lancer de Dés</div>
-          <div class="cmd-desc">Effectue un lancer de dés aléatoire. Utile pour résoudre des situations RP incertaines, des confrontations équilibrées ou tout événement laissé au hasard dans le cadre du jeu.</div>
+          <div class="cmd-desc">Lance un dé (résultat de 0 à 100). Utile pour résoudre des situations RP incertaines, des confrontations équilibrées ou tout événement laissé au hasard dans le cadre du jeu.</div>
           <span class="cmd-badge badge-action">Mécanique RP</span>
         </div>
       </div>
 
       <div class="cmd-card">
         <div class="cmd-key-wrap">
-          <div class="cmd-key purple">/creatures</div>
+          <div class="cmd-key purple">Menu</div>
         </div>
         <div class="cmd-body">
-          <div class="cmd-name">Vos Créatures</div>
-          <div class="cmd-desc">Affiche la liste des créatures que vous possédez. Ces entités, issues de l'instabilité du Labyrinthe, peuvent être liées à votre personnage selon votre progression RP.</div>
+          <div class="cmd-name">Menu des Créatures</div>
+          <div class="cmd-desc">Un bouton ouvre le menu des créatures en votre possession et permet aussi d’envoyer des messages. Ces entités, issues de l'instabilité du Labyrinthe, peuvent être liées à votre personnage selon votre progression RP.</div>
           <span class="cmd-badge badge-util">Inventaire</span>
         </div>
       </div>
 
-      <div class="cmd-card">
-        <div class="cmd-key-wrap">
-          <div class="cmd-key cold">/send</div>
-        </div>
-        <div class="cmd-body">
-          <div class="cmd-name">Message RP</div>
-          <div class="cmd-desc">Avec un <em>livre signé</em> en main, permet d'envoyer un message écrit à un autre joueur de manière entièrement RP. Le livre est le support — soignez votre écriture.</div>
-          <span class="cmd-badge badge-rp">Roleplay</span>
-        </div>
-      </div>
 
     </div>
   </div>
@@ -808,7 +798,7 @@
     </div>
     <div class="chapter-rule"></div>
 
-    <p class="chapter-intro">À votre arrivée dans le bloc des Blocards, vous n'avez aucun rôle. Au fil du RP, des métiers s'ouvrent et se négocient collectivement. C'est à vous de vous organiser, de choisir, de convaincre — ou d'imposer.</p>
+    <p class="chapter-intro">À votre arrivée dans le bloc des Blocards, vous n'avez aucun rôle. Les métiers sont attribués par le staff en fonction de ce que vous faites en RP.</p>
 
     <div class="roles-grid">
 
@@ -824,7 +814,7 @@
         <div class="role-icon">🩺</div>
         <div class="role-name">Médecin</div>
         <div class="role-cmd">/annoncemédecin</div>
-        <div class="role-desc">Peut diagnostiquer blessures et maladies via <strong>Sneak + Clic droit</strong> sur un joueur, ou via <code style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--fog2)">/diagnostic</code>. Indispensable à la survie collective.</div>
+        <div class="role-desc">Peut diagnostiquer blessures et maladies via <strong>Sneak + Clic droit</strong> sur un joueur (un clic sur la personne), ou via <code style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--fog2)">/diagnostic pseudo</code>. Indispensable à la survie collective. <a href="medecin.html" style="color:#e8a84a">Lire le guide du médecin</a>.</div>
         <span class="role-tag tag-key">Essentiel</span>
       </div>
 
@@ -832,7 +822,7 @@
         <div class="role-icon">🏃</div>
         <div class="role-name">Runner</div>
         <div class="role-cmd">/annoncerunner</div>
-        <div class="role-desc">Se déplace légèrement plus vite que les autres joueurs. Seul rôle habilité à pénétrer le labyrinthe en permanence. Explorateur de première ligne, en première ligne face au danger.</div>
+        <div class="role-desc">Se déplace légèrement plus vite que les autres joueurs. Seul rôle habilité à pénétrer le labyrinthe en permanence. Explorateur, en première ligne face au danger.</div>
         <span class="role-tag tag-key">Terrain</span>
       </div>
 
@@ -864,7 +854,7 @@
 
     <div class="note-box">
       <div class="note-icon">🔧</div>
-      <p>D'autres métiers existent sans être directement intégrés au code — comme le <strong>Forgeron</strong> (module forge). Ces rôles sont entièrement définis par le RP : c'est à vous de décider collectivement qui occupe quoi, comment, et pourquoi. Le code vous donne des outils. Le RP leur donne du sens.</p>
+      <p>D'autres métiers existent sans être directement intégrés au code — comme le <strong>Forgeron</strong> (module forge). Ces rôles vivent avant tout par le RP. Le code vous donne des outils. Le RP leur donne du sens.</p>
     </div>
 
   </div>
@@ -890,7 +880,7 @@
       <ul>
         <li>Le rôle le plus stratégique ou à responsabilité prend le dessus</li>
         <li>Un rôle "cosmétique" (Boucher, Fermier) cède toujours face à un rôle actif</li>
-        <li>Organisez-vous en RP avant d'attribuer les rôles pour éviter les pertes</li>
+        <li>En cas de doute sur un rôle, demandez au staff</li>
       </ul>
     </div>
 
@@ -951,11 +941,11 @@
     <p class="chapter-intro">Le serveur utilise un système de chat vocal de proximité. Votre voix n'est audible que par les joueurs proches de vous — ce qui renforce considérablement l'immersion RP.</p>
 
     <div class="voice-card">
-      <div class="voice-key-display">V</div>
+      <div class="voice-key-display" style="font-size:20px">Verr. Maj</div>
       <div class="voice-body">
         <div class="voice-title">Touche d'activation vocale</div>
         <div class="voice-desc">
-          La touche <strong style="color:var(--purple);font-family:'JetBrains Mono',monospace">V</strong> active le push-to-talk par défaut. Maintenez-la enfoncée pour parler. Vérifiez vos keybinds dans les paramètres du mod vocal pour modifier cette touche selon vos préférences.
+          La touche <strong style="color:var(--purple);font-family:'JetBrains Mono',monospace">Verr. Maj</strong> sert à parler par défaut (maintenez-la enfoncée). La touche <strong>V</strong> ouvre le menu vocal. Vérifiez vos keybinds dans les paramètres du mod vocal pour modifier cette touche selon vos préférences.
         </div>
       </div>
     </div>
