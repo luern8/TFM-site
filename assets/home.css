@@ -34,3 +34,8 @@ input:focus,textarea:focus{outline:2px solid #c97c30;border-color:transparent}
 .doc h2{font:600 22px Cinzel,Georgia,serif;color:#e8a84a;margin:34px 0 10px}.doc ol{padding-left:22px}
 .tw{overflow-x:auto;background:rgba(12,15,28,.92);border:1px solid #2c3354;border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #232840}th{color:#e8a84a}
+.steps{margin-top:44px}.steps h2{font:600 22px Cinzel,Georgia,serif;margin-bottom:16px}
+.steps ol{list-style:none;counter-reset:e;display:grid;gap:10px;text-align:left}
+.steps li{counter-increment:e;display:grid;grid-template-columns:44px 1fr;gap:0 14px;padding:14px 18px;background:rgba(12,15,28,.92);border:1px solid #262c48;border-radius:8px}
+.steps li::before{content:counter(e);grid-row:span 2;align-self:center;width:40px;height:40px;border:1px solid #c97c30;border-radius:50%;display:grid;place-items:center;color:#e8a84a;font-family:Cinzel,Georgia,serif}
+.steps strong{font-family:Cinzel,Georgia,serif}.steps span{color:#aab0d2}.steps a{color:#e8a84a}
