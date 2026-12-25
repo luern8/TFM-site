@@ -39,3 +39,17 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 14px
 .steps li{counter-increment:e;display:grid;grid-template-columns:44px 1fr;gap:0 14px;padding:14px 18px;background:rgba(12,15,28,.92);border:1px solid #262c48;border-radius:8px}
 .steps li::before{content:counter(e);grid-row:span 2;align-self:center;width:40px;height:40px;border:1px solid #c97c30;border-radius:50%;display:grid;place-items:center;color:#e8a84a;font-family:Cinzel,Georgia,serif}
 .steps strong{font-family:Cinzel,Georgia,serif}.steps span{color:#aab0d2}.steps a{color:#e8a84a}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.gloss div{padding:16px 18px;background:rgba(12,15,28,.92);border:1px solid #262c48;border-left:3px solid #c97c30;border-radius:6px}.gloss dt{font:600 18px Cinzel,Georgia,serif;color:#e8a84a}
+.film{margin-top:-56px}
+.scene{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:70px 24px;opacity:0;transform:scale(.92);filter:blur(10px);transition:opacity 1s,transform 1.4s,filter 1s}
+.scene.on{opacity:1;transform:none;filter:none}
+.scene small{color:#e8a84a;letter-spacing:.4em;text-transform:uppercase;font:14px Consolas,monospace}
+.scene h2{font:600 clamp(34px,8vw,78px)/1.15 Cinzel,Georgia,serif;text-shadow:0 0 40px rgba(232,140,50,.5)}
+.scene p{max-width:620px;font-size:23px;font-style:italic;color:#c8daf4}.scene a{color:#e8a84a}.scene a.go{padding:14px 30px;border:1px solid #c97c30;font-family:Cinzel,Georgia,serif;text-decoration:none}
+.bar{position:fixed;top:56px;left:0;height:3px;width:100%;background:#e8a84a;z-index:1500;transform-origin:left;transform:scaleX(0);animation:av linear both;animation-timeline:scroll()}
+@keyframes av{to{transform:scaleX(1)}}
+.quiz{margin:auto;max-width:min(560px,92vw);padding:24px;background:#0d1020;color:#eceef8;border:1px solid #c97c30;border-radius:10px}.quiz::backdrop{background:rgba(0,0,0,.8)}
+.quiz form{margin:0;padding:0;border:0;background:none}.quiz fieldset{border:1px solid #2c3354;padding:10px 14px}.quiz fieldset label{display:block;font-weight:400}.quiz input{width:auto}.quiz button{cursor:pointer;padding:10px}
+@media(prefers-reduced-motion:reduce){.scene{opacity:1;transform:none;filter:none;transition:none}}
+.quiz button{border-radius:6px;background:none;color:#aab0d2;border:1px solid #2c3354}.quiz button.send{background:#c97c30;color:#0a0b0f}

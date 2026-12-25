@@ -34,7 +34,23 @@
 <script>
 const f=document.getElementById('f'),msg=document.getElementById('msg'),b=f.querySelector('.send');
 if(!ENDPOINT){b.disabled=true;msg.innerHTML='Envoi pas encore activé : utilise le <a style="color:#e8a84a" href="https://forms.gle/N5ytDRUq45kFiunE9">formulaire Google</a>.';}
-f.onsubmit=async e=>{e.preventDefault();b.disabled=true;msg.textContent='Envoi…';
+const Q=[
+['Utiliser en jeu une info lue sur Discord, c’est du…','Metagaming','Powergaming','Fear RP'],
+['Imposer une action à quelqu’un sans lui laisser le choix, c’est du…','Powergaming','Metagaming','Combat logging'],
+['Une arme est pointée sur toi. Que fais-tu ?','Ton personnage a peur et agit en conséquence','Tu fonces sans hésiter','Tu te déconnectes'],
+['Te déconnecter en pleine scène pour éviter ses conséquences, c’est…','Interdit','Autorisé','Autorisé si tu es blessé'],
+['Au début de l’aventure, ton personnage se souvient de…','Son prénom','Toute sa vie','Son monde d’origine']];
+function quiz(){return new Promise(done=>{
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const d=document.createElement('dialog');d.className='quiz';
+const pick=mix(Q).slice(0,3);
+d.innerHTML='<form method="dialog"><h2>Dernière épreuve</h2>'+pick.map((q,i)=>'<fieldset><legend>'+q[0]+'</legend>'+mix(q.slice(1)).map(r=>'<label><input type="radio" name="q'+i+'" value="'+r+'" required> '+r+'</label>').join('')+'</fieldset>').join('')+'<button class="send" value="ok">Valider</button><button value="non" formnovalidate>Annuler</button></form>';
+document.body.appendChild(d);
+d.onclose=()=>{const ok=d.returnValue==='ok'&&pick.every((q,i)=>d.querySelector('[name=q'+i+']:checked')?.value===q[1]);d.remove();done(ok);};
+d.showModal();});}
+f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
+if(!await quiz()){msg.textContent='Épreuve non validée. Relis le règlement puis réessaie.';b.disabled=false;return;}
+msg.textContent='Envoi…';
 try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(f)))});if(!r.ok)throw 0;f.reset();msg.textContent='Candidature envoyée.';}
 catch(x){msg.textContent='L’envoi a échoué. Tes réponses sont toujours là, réessaie dans un instant.';b.disabled=false;}};
 </script>

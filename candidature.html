@@ -784,7 +784,40 @@
     .quota-body, .collapse-btn svg { transition: none; }
   }
 
-  </style>
+  /* ─── AMÉLIORATIONS ─── */
+.hero::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%2394aed4' stroke-opacity='.09' stroke-width='2'%3E%3Cpath d='M0 1H60V20H20V60H40V40H80M60 80V60H80M1 20V80H20'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse at center,transparent 15%,#000 80%);mask-image:radial-gradient(ellipse at center,transparent 15%,#000 80%)}
+.stamp{position:absolute;top:38px;right:6%;transform:rotate(9deg);padding:4px 16px;border:3px double var(--red);color:var(--red);font:600 17px 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.toc{position:sticky;top:0;z-index:200;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;padding:10px 16px;background:rgba(6,8,14,.94);border-bottom:1px solid var(--border2)}
+.toc a{color:var(--text-muted);text-decoration:none;font:14px 'Cinzel',serif}
+.toc a:hover,.toc a:focus-visible{color:var(--ember2)}
+.section{scroll-margin-top:90px;margin-bottom:88px}
+.fields-grid{gap:0;background:var(--surface);border:1px solid var(--border)}
+.fields-grid .field{border:0;border-bottom:1px solid var(--border)}
+.fields-grid .field:last-child{border-bottom:0}
+.ex-details summary{cursor:pointer;padding:16px 24px;border:1px solid var(--ember);color:var(--ember2);font-family:'Cinzel',serif;text-align:center}
+.ex-details[open] summary{margin-bottom:20px}
+@media(max-width:600px){.stamp{position:static;margin-bottom:22px;font-size:13px}.toc{gap:2px 14px}}
+/* ─── AVERTISSEMENT STAFF ─── */
+.staff-warn {
+  margin-bottom: 48px;
+  padding: 26px 30px;
+  background: rgba(200,75,75,0.07);
+  border: 1px solid rgba(200,75,75,0.35);
+  border-left: 3px solid var(--red);
+  color: var(--text-muted);
+}
+.staff-warn-title {
+  font-family: 'Cinzel', serif;
+  font-size: 19px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.staff-warn p { margin-top: 10px; }
+.staff-warn ul { margin: 8px 0 0 22px; }
+.staff-warn li::marker { color: var(--red); }
+.staff-warn strong { color: var(--ember2); }
+.staff-warn { padding: 20px 18px; }
+</style>
 <link rel="stylesheet" href="assets/theme.css">
 </head>
 <body>
