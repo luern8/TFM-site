@@ -16,7 +16,7 @@ const PAGES = [ // open:false = « Indisponible »
   const host = document.createElement('div'); host.id = 'tfm-bar';
   host.attachShadow({ mode: 'open' }).innerHTML = '<style>nav{display:flex;gap:4px;height:56px;align-items:center;overflow-x:auto;padding:0 14px;background:#080a12;border-bottom:1px solid #2c3354;font:600 14px Cinzel,Georgia,serif;white-space:nowrap}a{color:#aab0d2;text-decoration:none;padding:7px 12px;border-bottom:2px solid transparent}a:hover{color:#fff}a[aria-current]{color:#e8a84a;border-color:#e8a84a}a:first-child{margin-right:auto;color:#eceef8}</style><nav aria-label="Menu du site">'
     + a('index.html', 'The Forgotten Maze') + PAGES.filter(p => p.open).map(p => a(p.file, p.title)).join('')
-    + a('ticket.html', 'Ticket')
+    
     + '</nav>';
   document.body.prepend(host);
   const grid = document.getElementById('cards');

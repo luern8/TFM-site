@@ -7,23 +7,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/film.css">
 </head>
 <body>
-<div class="bar" aria-hidden="true"></div>
+<canvas id="ciel" aria-hidden="true"></canvas><div class="voile"></div><div id="flash"></div>
 <div class="film">
-<section class="scene on"><small>Archives W.I.C.K.E.D</small><h1>Chronologie</h1><p>Fais défiler ↓</p></section>
-<section class="scene"><small>2140</small><h2>Les anomalies</h2><p>Des machines tombent en panne sans cause. Les lois physiques se décalent. Personne ne parle encore de crise.</p></section>
-<section class="scene"><small>Le nom</small><h2>La Braise</h2><p>Ce n’est pas le monde qui change. C’est sa capacité à rester unique qui s’effondre.</p></section>
-<section class="scene"><small>La fracture</small><h2>Le monde se désaccorde</h2><p>Les réseaux perdent leur continuité. Des villes disparaissent des cartes. Certains exposés deviennent les Contaminés.</p></section>
-<section class="scene"><small>La réponse</small><h2>W.I.C.K.E.D</h2><p>Fondée pour préserver l’humanité, l’organisation devient peu à peu une structure d’observation et d’expérimentation.</p></section>
-<section class="scene"><small>L’ouverture</small><h2>Les Brèches</h2><p>Des passages vers d’autres réalités. Partout, la même signature : la Braise.</p></section>
-<section class="scene"><small>La chute</small><h2>L’Outreterre</h2><p>Des mondes mal refermés s’empilent en un espace où rien ne reste stable.</p></section>
-<section class="scene"><small>L’expérience</small><h2>Le Labyrinthe</h2><p>Une structure vivante qui s’ajuste à ceux qu’elle observe. Et parfois les devance.</p></section>
-<section class="scene"><small>L’insertion</small><h2>Les Blocards</h2><p>Enlevés à travers les réalités, soumis au Sérum Léthé-9. Il ne leur reste qu’un noyau d’identité.</p></section>
-<section class="scene"><small>Maintenant</small><h2>Ton arrivée</h2><p>Ce n’est pas la fin du monde. C’est le début de ton dossier.</p></section>
-<section class="scene"><a class="go" href="candidature.html">Constituer mon dossier</a><a href="lore.html">Lire le lore complet</a></section>
+<section class="scene" data-k="t"><small>Archives classifiées</small><h2>Chronologie</h2><p>Comment un monde oublie qu’il est un monde.</p><button type="button" class="play">▶ Lancer le film</button><p class="aide">ou fais défiler</p></section>
+<section class="scene" data-k="terre"><small>An 2140</small><h2>La Terre</h2><p>Encore entière. Des machines tombent en panne sans raison, des lois vacillent. Personne ne s’inquiète vraiment.</p></section>
+<section class="scene" data-k="conta"><small>La contamination</small><h2>La Braise</h2><p>Elle ne brûle pas, elle réécrit. Zone après zone, le réel cesse d’être d’accord avec lui-même.</p></section>
+<section class="scene" data-k="boom"><small>La rupture</small><h2>Le monde se brise</h2><p>Ni explosion unique, ni dernier jour : des villes s’effacent des cartes, des êtres changent. Les Contaminés apparaissent.</p></section>
+<section class="scene" data-k="logo"><small>La réponse</small><h2>W.I.C.K.E.D</h2><p>Née pour sauver ce qui pouvait l’être. Restée pour observer ce qui résiste.</p></section>
+<section class="scene" data-k="breche"><small>L’ouverture</small><h2>Les Brèches</h2><p>W.I.C.K.E.D déchire le voile entre les mondes. De l’autre côté, toujours la même signature : la Braise.</p></section>
+<section class="scene" data-k="multi"><small>Aucun monde n’est épargné</small><h2>Tous les univers</h2><p>La Braise n’est pas le mal d’une seule Terre. Royaumes de magie, empires des étoiles, mondes que personne n’a encore imaginés : <strong>tous sont touchés</strong>.</p></section>
+<section class="scene" data-k="capture"><small>La moisson</small><h2>Ils prennent partout</h2><p>Par les Brèches, W.I.C.K.E.D enlève des êtres dans <strong>chaque univers</strong>. Guerrier, sorcière, androïde ou écolier : au Labyrinthe, ils se retrouvent côte à côte.</p></section>
+<section class="scene" data-k="outre"><small>Les terres brisées</small><h2>L’Outreterre</h2><p>Là où tombent les réalités qui n’ont pas fini de mourir. Les Exilés y naissent, les Liés s’y perdent.</p></section>
+<section class="scene" data-k="laby"><small>L’expérience</small><h2>Le Labyrinthe</h2><p>Ses murs bougent. Ses règles changent. Parfois, il sait ce que tu vas faire avant toi.</p></section>
+<section class="scene" data-k="serum"><small>Sérum Léthé-9</small><h2>L’oubli</h2><p>Ta maison, ta famille, ton histoire : tout s’éteint. Il ne reste qu’un prénom.</p><div class="souvenirs"><span>Maison</span><span>Famille</span><span>Visages</span><span>Passé</span></div></section>
+<section class="scene" data-k="porte"><small>Aujourd’hui</small><h2>Les portes s’ouvrent</h2><p>Une nouvelle recrue arrive au Bloc. Elle ne sait pas pourquoi elle est là. Eux, si.</p></section>
+<section class="scene" data-k="fin"><small>Dossier en attente</small><h2>Quel est ton prénom ?</h2><form id="nom"><input maxlength="24" required aria-label="Ton prénom" placeholder="Ton prénom…"><button>Valider</button></form><p id="verdict" role="status"></p><p><a class="go" href="candidature.html">Constituer mon dossier</a></p></section>
 </div>
-<script>const o=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});document.querySelectorAll('.scene').forEach(s=>o.observe(s));</script>
+<nav class="points" aria-label="Époques"></nav><div class="lb h"></div><div class="lb b"></div>
+<div id="avance"></div><div class="cmd"><button type="button" id="pause">Pause</button><button type="button" id="son">Son : oui</button><button type="button" id="stop">Quitter (Échap)</button></div>
 <script src="assets/site.js"></script>
+<script src="assets/wicked.js"></script>
+<script src="assets/film.js"></script>
 </body>
 </html>
